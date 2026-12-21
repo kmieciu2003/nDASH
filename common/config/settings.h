@@ -28,8 +28,8 @@
 //                     atmosphere); in "psi" the vacuum is shown in inHg, see units.h
 // display.temp        "c" | "f": signals marked "temp": true (the value stays °C, see units.h)
 // display.speed       "kmh" | "mph": signals marked "speed": true (the value stays km/h, see units.h)
-// log.mode            "manual" - only by the button of the web page "Logs"; "boot" - once after power-on,
-//                     as soon as the card is ready; "condition" - while the signal is above (op ">") or
+// log.mode            "manual" - only by the button of the web page "Logs"; "boot" (the default) - as soon
+//                     as a card is ready, after power-on or when it is put in; "condition" - while the signal is above (op ">") or
 //                     below ("<") the value, and stop_delay seconds after that
 // log.stop_delay      0..3600 s
 // wifi_ap.ssid        empty = "nDash-XXXX" from the MAC

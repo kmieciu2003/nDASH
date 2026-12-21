@@ -2,6 +2,7 @@
 #include "alarm_view.h"
 #include "board.h"
 #include "conf.h"
+#include "log_view.h"
 #include "lvgl.h"
 
 #include <esp_log.h>
@@ -9,6 +10,7 @@
 #include <math.h>
 #include <nvs.h>
 #include <stdio.h>
+#include <string.h>
 
 static const char *TAG = "alarm_set";
 
@@ -20,8 +22,10 @@ static const char *TAG = "alarm_set";
 #define ROW_H 78
 #define ROWS_MAX 5
 #define BTN_H 70
-#define MASTER_X 330
-#define MASTER_W 200
+#define MASTER_X 232
+#define MASTER_W 180
+#define LOG_X 424
+#define LOG_W 184
 #define CLOSE_X 620
 #define CLOSE_W 172
 #define ONOFF_X 232
@@ -38,6 +42,7 @@ static const char *TAG = "alarm_set";
 
 static lnd_alarm_config_t s_cfg;
 static lv_obj_t *s_page;
+static lv_obj_t *s_log;
 static lv_obj_t *s_master, *s_onoff[ROWS_MAX], *s_value[ROWS_MAX];
 static int64_t s_touch_ms, s_change_ms;
 static bool s_dirty;
@@ -137,6 +142,18 @@ static void show_switch(lv_obj_t *b, bool on, const char *on_txt, const char *of
   lv_label_set_text(lv_obj_get_child(b, 0), on ? on_txt : off_txt);
 }
 
+static void show_log(void)
+{
+  uint32_t color;
+  const char *txt = lnd_log_view_text(&color);
+  lv_obj_t *l = lv_obj_get_child(s_log, 0);
+  if (strcmp(lv_label_get_text(l), txt) != 0)
+  {
+    lv_label_set_text(l, txt);
+    lv_obj_set_style_bg_color(s_log, lv_color_hex(color), 0);
+  }
+}
+
 static void refresh(const lnd_layout_t *layout)
 {
   show_switch(s_master, s_cfg.enabled, "ALL ON", "ALL OFF");
@@ -159,6 +176,8 @@ void lnd_alarm_settings_open(const lnd_layout_t *layout)
   s_page = box(lv_layer_top(), 0, 0, LND_LCD_WIDTH, LND_LCD_HEIGHT, COLOR_BG);
   lv_obj_set_pos(text(s_page, &lv_font_montserrat_48, "ALARMS"), 14, 16);
   s_master = button(MASTER_X, 8, MASTER_W, COLOR_ON, &lv_font_montserrat_36, "");
+  s_log = button(LOG_X, 8, LOG_W, COLOR_OFF, &lv_font_montserrat_36, "");
+  show_log();
   button(CLOSE_X, 8, CLOSE_W, COLOR_BTN, &lv_font_montserrat_36, "DONE");
   for (int i = 0; i < rows(); i++)
   {
@@ -203,6 +222,10 @@ void lnd_alarm_settings_tap(const lnd_layout_t *layout, int x, int y)
       close_page();
       return;
     }
+    if (in(x, LOG_X, LOG_W))
+    {
+      lnd_log_view_toggle();
+    }
     if (in(x, MASTER_X, MASTER_W))
     {
       s_cfg.enabled = !s_cfg.enabled;
@@ -236,6 +259,10 @@ void lnd_alarm_settings_update(void)
   if (s_page != NULL && now - s_touch_ms >= CLOSE_AFTER_MS)
   {
     close_page();
+  }
+  if (s_page != NULL)
+  {
+    show_log();  // the card can come and go while the page is open
   }
   if (s_dirty && (s_page == NULL || now - s_change_ms >= SAVE_DELAY_MS))
   {

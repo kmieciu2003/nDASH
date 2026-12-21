@@ -4,9 +4,11 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 out="$(mktemp -d "$PWD/tests/host/build.XXXXXX")"
 trap 'rm -rf "$out"' EXIT
-for t in alarm pick; do
-  gcc -std=gnu17 -Wall -Wextra ${CFLAGS:-} -Icommon/$t tests/host/test_$t.c common/$t/$t.c -lm -o "$out/test_$t"
+sources=(common/alarm/alarm.c common/pick/pick.c tasks/logger/logger_logic.c)
+for src in "${sources[@]}"; do
+  name="$(basename "$src" .c)"
+  gcc -std=gnu17 -Wall -Wextra ${CFLAGS:-} -I"$(dirname "$src")" "tests/host/test_$name.c" "$src" -lm -o "$out/$name"
 done
-for t in alarm pick; do
-  "$out/test_$t"
+for src in "${sources[@]}"; do
+  "$out/$(basename "$src" .c)"
 done

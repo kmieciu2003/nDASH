@@ -8,7 +8,7 @@ extern "C" {
 #endif
 
 // The alarm settings and their page over the whole screen: all alarms on/off, every alarm on/off and its
-// limit. Stored in NVS (LND_ALARM_NVS_KEY). Only the UI task may call these, with the LVGL lock held.
+// limit. The header also has the switch of the SD card log (log_view.h). Stored in NVS (LND_ALARM_NVS_KEY). Only the UI task may call these, with the LVGL lock held.
 void lnd_alarm_settings_init(void);  // loads what is stored
 const lnd_alarm_config_t *lnd_alarm_settings_get(void);
 

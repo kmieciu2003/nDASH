@@ -24,6 +24,7 @@ lnd_trig_act_t lnd_trig_step(lnd_trig_t *t, const lnd_trig_cfg_t *cfg, bool card
 
   if (!card_ok)
   {
+    t->boot_done = false;  // the next card is a new start
     if (t->rec)
     {
       lnd_trig_forced_stop(t);

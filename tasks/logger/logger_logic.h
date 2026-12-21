@@ -6,8 +6,8 @@
 //
 // Modes (the numbers are those of lnd_log_mode_t in settings.h):
 //   0 manual    - only by the "Start" / "Stop" buttons of the web page "Logs";
-//   1 boot      - once after power-on, as soon as the card is ready; a recording stopped by hand is
-//                 not resumed until the next power-on;
+//   1 boot      - as soon as a card is ready, after power-on or when it is put in; a recording stopped by
+//                 hand (or by a full card) is not resumed until the next power-on or the next card;
 //   2 condition - records while the signal is above (or below) the threshold, and stop_delay seconds
 //                 after the condition stopped holding. No data from the signal = the condition does not
 //                 hold. A recording stopped by hand is resumed only by a new entry of the condition.
@@ -27,7 +27,7 @@ typedef struct {
 typedef struct {
   bool rec;            // recording
   bool manual;         // started by hand: the condition does not stop it
-  bool boot_done;      // the "boot" mode has already worked
+  bool boot_done;      // the "boot" mode has already worked with this card
   bool latched;        // stopped, until the condition goes away
   bool false_pending;  // the condition is gone, waiting for stop_delay
   uint32_t false_since_ms;

@@ -5,6 +5,7 @@
 #include "conf.h"
 #include "fps_overlay.h"
 #include "layout.h"
+#include "log_view.h"
 #include "overlay.h"
 #include "pdm.h"
 #include "pick_page.h"
@@ -185,6 +186,7 @@ static void ui_task(void *arg)
     if (now_ms - last_overlay_ms >= OVERLAY_PERIOD_MS)
     {
       last_overlay_ms = now_ms;
+      lnd_log_view_update();
       lnd_overlay_update();
     }
     lvgl_port_unlock();

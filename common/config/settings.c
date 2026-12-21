@@ -30,7 +30,7 @@ static void defaults(all_t *a)
   a->can.heartbeat = true;
   a->can.demo = NDASH_DEMO != 0;
   a->display.brightness = LND_BRIGHTNESS_DEFAULT_PCT;
-  a->log.mode = LND_LOG_MANUAL;
+  a->log.mode = LND_LOG_BOOT;  // a card in the slot is enough to record
   strlcpy(a->log.signal, "rpm", sizeof(a->log.signal));
   a->log.value = 500.0f;
   a->log.stop_delay = 10;

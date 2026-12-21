@@ -94,7 +94,7 @@
 #define LND_LOGGER_SYNC_MS 2000
 #define LND_LOGGER_BUF_BYTES 4096
 #define LND_LOGGER_MOUNT_DELAY_MS 3000
-#define LND_LOGGER_RETRY_MS 15000
+#define LND_LOGGER_RETRY_MS 5000
 #define LND_LOGGER_MIN_FREE_KB 4096
 #define LND_LOG_MOUNT_PATH "/sdcard"
 #define LND_LOG_FILE_PREFIX "log_"  // log_0001.mlg: an 8.3 name, long FAT names are not needed

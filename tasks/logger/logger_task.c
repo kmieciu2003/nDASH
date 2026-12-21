@@ -153,6 +153,14 @@ static bool card_mount(void)
   {
     // The SD driver needs small contiguous blocks of internal DMA RAM; when they are gone
     // (ESP_ERR_NO_MEM with the Wi-Fi AP up) the numbers below tell how bad it is.
+    static bool told;  // once: without a card this is tried every few seconds
+    if (told)
+    {
+      publish(LND_LOG_NO_CARD, LND_LOG_ERR_MOUNT, true);
+      return false;
+    }
+    told = true;
+    esp_log_level_set("vfs_fat_sdmmc", ESP_LOG_NONE);  // the driver would report every try
     ESP_LOGW(TAG, "No SD card: %s (internal heap free %u, largest block %u, DMA largest %u)", esp_err_to_name(err),
              (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL), (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL),
              (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_DMA));
@@ -267,6 +275,7 @@ static lnd_log_error_t file_open(void)
     return LND_LOG_ERR_OPEN;
   }
   free(hdr);
+  fsync(fd);  // the power may go at any moment: without this a short recording is an empty file
 
   s_fd = fd;
   s_nfields = n;
