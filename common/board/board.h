@@ -378,6 +378,11 @@ void lnd_board_sd_unmount(void);
 bool lnd_board_sd_present(void);                                   // the mounted card still answers
 esp_err_t lnd_board_sd_space(uint64_t *total_kb, uint64_t *free_kb);
 
+// Turns the top rows of the picture red (black becomes red, white stays white) while it is copied to the panel:
+// flashing costs no drawing at all. Whole bounce buffers only: rows is rounded down to LND_BOUNCE_BUFFER_LINES.
+// 0 - no tint. Takes effect from the next frame.
+void lnd_board_tint_rows(int rows);
+
 // Is the BOOT button pressed right now.
 bool lnd_board_btn_pressed(void);
 

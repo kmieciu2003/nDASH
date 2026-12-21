@@ -1,4 +1,5 @@
 #include "board.h"
+#include "tint.h"
 
 #include <esp_lcd_panel_rgb.h>
 #include <esp_lcd_panel_ops.h>
@@ -10,6 +11,7 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 #include <esp_log.h>
+#include <esp_attr.h>
 #include <esp_check.h>
 #include <string.h>
 #include <esp_vfs_fat.h>
@@ -32,6 +34,49 @@ static esp_lcd_touch_handle_t s_tp = NULL;
 static i2c_master_bus_handle_t s_i2c_bus = NULL;
 
 static int s_backlight = 205;
+
+// ---------------------------------------------------------------------------
+// Red tint
+// ---------------------------------------------------------------------------
+#define TINT_MASK 0xF800F800u  // all the red bits of two RGB565 pixels
+#define BOUNCE_BYTES (LND_LCD_WIDTH * LND_BOUNCE_BUFFER_LINES * 2)
+
+static DRAM_ATTR const uint8_t *s_fb[LND_LCD_NUM_FBS];
+static DRAM_ATTR volatile uint32_t s_tint_bytes;  // asked for
+static DRAM_ATTR uint32_t s_tint_now;             // of the frame being sent: a frame is never tinted in part
+
+void lnd_board_tint_rows(int rows)
+{
+  s_tint_bytes = (uint32_t)(rows / LND_BOUNCE_BUFFER_LINES) * BOUNCE_BYTES;
+}
+
+// The RGB panel driver calls this instead of memcpy() (the top-level CMakeLists.txt renames it in that one file):
+// it is where the driver moves the frame buffer to the bounce buffers, in the interrupt.
+void *IRAM_ATTR lnd_panel_memcpy(void *dst, const void *src, size_t n)
+{
+  if (n == BOUNCE_BYTES)
+  {
+    for (int i = 0; i < LND_LCD_NUM_FBS; i++)
+    {
+      const uint32_t offset = (uint32_t)((const uint8_t *)src - s_fb[i]);  // huge when it is not this buffer
+      if (s_fb[i] == NULL || offset >= LND_LCD_WIDTH * LND_LCD_HEIGHT * 2)
+      {
+        continue;
+      }
+      if (offset == 0)
+      {
+        s_tint_now = s_tint_bytes;
+      }
+      if (offset < s_tint_now)
+      {
+        lnd_tint_copy(dst, src, n, TINT_MASK);
+        return dst;
+      }
+      break;
+    }
+  }
+  return memcpy(dst, src, n);
+}
 
 esp_lcd_panel_handle_t lnd_board_lcd_panel(void)
 {
@@ -199,6 +244,7 @@ void lnd_board_init(void)
   // No event callbacks are registered here: esp_lvgl_port installs its own on
   // the panel when the display is added (render_task.c).
   ESP_ERROR_CHECK(esp_lcd_new_rgb_panel(&panel_config, &s_panel));
+  ESP_ERROR_CHECK(esp_lcd_rgb_panel_get_frame_buffer(s_panel, LND_LCD_NUM_FBS, (void **)&s_fb[0], (void **)&s_fb[1]));
   ESP_ERROR_CHECK(esp_lcd_panel_reset(s_panel));
   ESP_ERROR_CHECK(esp_lcd_panel_init(s_panel));
 

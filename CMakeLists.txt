@@ -55,6 +55,15 @@ set(NDASH_DEMO 0 CACHE STRING "Feed the UI synthetic sweeping values instead of 
 # version.txt next to this file (picked up by ESP-IDF).
 project(nDash)
 
+# The alarm tint (common/board/board.c, lnd_panel_memcpy): the RGB panel driver of ESP-IDF has no hook where it copies
+# the frame buffer to the bounce buffers, so memcpy is renamed in this one file.
+idf_component_get_property(_lcd_dir esp_lcd COMPONENT_DIR)
+idf_component_get_property(_lcd_lib esp_lcd COMPONENT_LIB)
+set_property(SOURCE ${_lcd_dir}/rgb/esp_lcd_panel_rgb.c TARGET_DIRECTORY ${_lcd_lib} APPEND PROPERTY
+             COMPILE_DEFINITIONS memcpy=lnd_panel_memcpy)
+idf_component_get_property(_board_lib board COMPONENT_LIB)
+target_link_libraries(${_lcd_lib} INTERFACE ${_board_lib})
+
 # The options above reach the code as compile definitions set per component
 # (common/board and tasks/ui), not globally, so switching board or toggling the
 # overlay recompiles those components and relinks instead of rebuilding ESP-IDF.

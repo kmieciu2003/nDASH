@@ -16,11 +16,10 @@ static const char *TAG = "alarm";
 
 #define FLASH_HALF_PERIOD_MS 200  // 2.5 Hz
 #define TEXT_PERIOD_MS 200        // the value in the bar is redrawn at most this often
-#define BAR_H 72
-#define COLOR_FLASH 0xFF0000
+#define BAR_H 80  // the rows above it are whole bounce buffers (lnd_board_tint_rows)
 #define COLOR_BAR   0xC00000
 
-static lv_obj_t *s_flash, *s_bar, *s_text;
+static lv_obj_t *s_bar, *s_text;
 static lnd_alarm_state_t s_state;
 
 static lv_obj_t *panel(int y, int h, uint32_t color, lv_opa_t opa)
@@ -39,7 +38,6 @@ static lv_obj_t *panel(int y, int h, uint32_t color, lv_opa_t opa)
 
 void lnd_alarm_view_init(void)
 {
-  s_flash = panel(0, (int)LND_LCD_HEIGHT - BAR_H, COLOR_FLASH, LV_OPA_60);  // the numbers stay readable through it
   s_bar = panel((int)LND_LCD_HEIGHT - BAR_H, BAR_H, COLOR_BAR, LV_OPA_COVER);
   s_text = lv_label_create(s_bar);
   lv_obj_set_style_text_font(s_text, &lv_font_montserrat_48, 0);
@@ -119,6 +117,6 @@ void lnd_alarm_view_update(const lnd_layout_t *layout, bool page_open)
   if (on != flash)
   {
     flash = on;
-    lv_obj_set_hidden(s_flash, !on);
+    lnd_board_tint_rows(on ? (int)LND_LCD_HEIGHT - BAR_H : 0);
   }
 }
