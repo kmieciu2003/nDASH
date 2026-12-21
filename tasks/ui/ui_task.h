@@ -19,6 +19,11 @@ void lnd_ui_screen_step(int delta);
 // channel switches react, see lnd_screens_tap). Safe from any task.
 void lnd_ui_tap(int x, int y);
 
+// A finger held still: opens the alarm settings. While they are open, taps go to them and the other gestures
+// must not do anything. Safe from any task.
+void lnd_ui_hold(void);
+bool lnd_ui_settings_open(void);
+
 #ifdef __cplusplus
 } /*extern "C"*/
 #endif

@@ -88,6 +88,7 @@ static void touch_task(void *arg)
   }
 
   bool down = false;
+  bool held = false;  // this touch has been taken as a hold, lifting the finger does nothing more
   int sx = 0, sy = 0, lx = 0, ly = 0, lost = 0;
   int tap_count = 0;
   int64_t t0 = 0, last_tap_ms = 0, brightness_changed_ms = 0;
@@ -106,19 +107,37 @@ static void touch_task(void *arg)
       if (!down)
       {
         down = true;
+        held = false;
         sx = x;
         sy = y;
         t0 = now;
       }
       lx = x;
       ly = y;
+      if (!held && now - t0 >= LND_HOLD_MS && abs(lx - sx) <= LND_TAP_MAX_PX && abs(ly - sy) <= LND_TAP_MAX_PX)
+      {
+        held = true;
+        lnd_ui_hold();
+      }
     }
     else if (down && ++lost >= LND_TOUCH_RELEASE_TICKS)
     {
       // a few empty reads in a row: the finger is up
       down = false;
       const int dx = lx - sx, dy = ly - sy;
-      if (abs(dx) <= LND_TAP_MAX_PX && abs(dy) <= LND_TAP_MAX_PX && now - t0 <= LND_TAP_MAX_MS)
+      if (held)
+      {
+        tap_count = 0;
+      }
+      else if (lnd_ui_settings_open())
+      {
+        tap_count = 0;  // quick taps on + and - are not the quadruple tap
+        if (abs(dx) <= LND_TAP_MAX_PX && abs(dy) <= LND_TAP_MAX_PX)
+        {
+          lnd_ui_tap(sx, sy);
+        }
+      }
+      else if (abs(dx) <= LND_TAP_MAX_PX && abs(dy) <= LND_TAP_MAX_PX && now - t0 <= LND_TAP_MAX_MS)
       {
         lnd_ui_tap(sx, sy);  // a tap, not a swipe: it goes to the widgets (the PDM switches)
         if (now - last_tap_ms > LND_QUAD_TAP_WINDOW_MS)

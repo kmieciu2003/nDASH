@@ -74,6 +74,7 @@
 // widgets of the current screen (the PDM channel switches, tasks/ui/screens.c).
 #define LND_TAP_MAX_PX 30
 #define LND_TAP_MAX_MS 600
+#define LND_HOLD_MS 1000  // a finger held still this long opens the alarm settings
 // Four taps in a row, each no farther than this from the previous one, bring the Wi-Fi
 // access point up (like holding the BOOT button); every tap still reaches the widgets.
 #define LND_QUAD_TAP_WINDOW_MS 1000
@@ -182,6 +183,7 @@
 // The pause between the "0" and the "1" of the protection-reset sequence.
 #define LND_PDM_CMD_GAP_MS 100
 #define LND_PDM_NVS_KEY "pdm"
+#define LND_ALARM_NVS_KEY "alarms"
 #define LND_PDM_JSON_MAX 2048
 
 // ------------------------------------------------------------------

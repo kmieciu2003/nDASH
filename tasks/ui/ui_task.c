@@ -1,4 +1,6 @@
 #include "ui_task.h"
+#include "alarm_settings.h"
+#include "alarm_view.h"
 #include "board.h"
 #include "conf.h"
 #include "fps_overlay.h"
@@ -28,6 +30,8 @@ static const char *TAG = "ui_task";
 static atomic_int s_screen_step;  // asked for by lnd_ui_screen_step(), taken by the UI task
 static atomic_int s_tap_x, s_tap_y;  // asked for by lnd_ui_tap()
 static atomic_bool s_tap_pending;
+static atomic_bool s_hold_pending;   // asked for by lnd_ui_hold()
+static atomic_bool s_settings_open;  // for the touch task
 
 static lv_display_t *lvgl_start(void)
 {
@@ -84,6 +88,8 @@ static void ui_task(void *arg)
   lvgl_port_lock(0);
   lnd_screens_rebuild(layout);
   lnd_fps_overlay_start(disp);
+  lnd_alarm_settings_init();
+  lnd_alarm_view_init();  // under the messages of the overlay
   lnd_overlay_init();
   lvgl_port_unlock();
 
@@ -128,12 +134,29 @@ static void ui_task(void *arg)
     if (atomic_exchange(&s_tap_pending, false))
     {
       lvgl_port_lock(0);
-      lnd_screens_tap(atomic_load(&s_tap_x), atomic_load(&s_tap_y));
+      if (lnd_alarm_settings_is_open())
+      {
+        lnd_alarm_settings_tap(layout, atomic_load(&s_tap_x), atomic_load(&s_tap_y));
+      }
+      else
+      {
+        lnd_screens_tap(atomic_load(&s_tap_x), atomic_load(&s_tap_y));
+      }
       lvgl_port_unlock();
     }
 
     lvgl_port_lock(0);
-    lnd_screens_update();
+    if (atomic_exchange(&s_hold_pending, false) && !lnd_alarm_settings_is_open())
+    {
+      lnd_alarm_settings_open(layout);
+    }
+    lnd_alarm_settings_update();
+    atomic_store(&s_settings_open, lnd_alarm_settings_is_open());
+    if (!lnd_alarm_settings_is_open())  // the settings cover the whole screen
+    {
+      lnd_screens_update();
+    }
+    lnd_alarm_view_update(layout);
     if (now_ms - last_overlay_ms >= OVERLAY_PERIOD_MS)
     {
       last_overlay_ms = now_ms;
@@ -153,6 +176,16 @@ void lnd_ui_tap(int x, int y)
   atomic_store(&s_tap_x, x);
   atomic_store(&s_tap_y, y);
   atomic_store(&s_tap_pending, true);
+}
+
+void lnd_ui_hold(void)
+{
+  atomic_store(&s_hold_pending, true);
+}
+
+bool lnd_ui_settings_open(void)
+{
+  return atomic_load(&s_settings_open);
 }
 
 void lnd_ui_task_start(void)
