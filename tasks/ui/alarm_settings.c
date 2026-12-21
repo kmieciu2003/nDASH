@@ -4,6 +4,7 @@
 #include "conf.h"
 #include "log_view.h"
 #include "lvgl.h"
+#include "settings.h"
 
 #include <esp_log.h>
 #include <esp_timer.h>
@@ -22,12 +23,11 @@ static const char *TAG = "alarm_set";
 #define ROW_H 78
 #define ROWS_MAX 5
 #define BTN_H 70
-#define MASTER_X 232
-#define MASTER_W 180
-#define LOG_X 424
-#define LOG_W 184
-#define CLOSE_X 620
-#define CLOSE_W 172
+#define HEADER_W 190  // the four buttons of the header
+#define MASTER_X 8
+#define LOG_X 206
+#define DEMO_X 404
+#define CLOSE_X 602
 #define ONOFF_X 232
 #define ONOFF_W 110
 #define MINUS_X 354
@@ -39,10 +39,11 @@ static const char *TAG = "alarm_set";
 #define COLOR_OFF 0x5A5A5A
 #define COLOR_BTN 0x2A3A48
 #define COLOR_DIM 0x707070
+#define COLOR_DEMO 0xB07000  // made-up values are on the screen
 
 static lnd_alarm_config_t s_cfg;
 static lv_obj_t *s_page;
-static lv_obj_t *s_log;
+static lv_obj_t *s_log, *s_demo;
 static lv_obj_t *s_master, *s_onoff[ROWS_MAX], *s_value[ROWS_MAX];
 static int64_t s_touch_ms, s_change_ms;
 static bool s_dirty;
@@ -154,9 +155,31 @@ static void show_log(void)
   }
 }
 
+static void show_demo(void)
+{
+  lnd_can_settings_t can;
+  lnd_settings_get_can(&can);
+  lv_obj_set_style_bg_color(s_demo, lv_color_hex(can.demo ? COLOR_DEMO : COLOR_OFF), 0);
+  lv_label_set_text(lv_obj_get_child(s_demo, 0), can.demo ? "DEMO ON" : "DEMO OFF");
+}
+
+// can_task follows the settings: it starts or stops the generator at once.
+static void toggle_demo(void)
+{
+  lnd_can_settings_t can;
+  lnd_settings_get_can(&can);
+  can.demo = !can.demo;
+  const esp_err_t err = lnd_settings_set_can(&can);
+  if (err != ESP_OK)
+  {
+    ESP_LOGE(TAG, "demo not saved: %s", esp_err_to_name(err));
+  }
+  show_demo();
+}
+
 static void refresh(const lnd_layout_t *layout)
 {
-  show_switch(s_master, s_cfg.enabled, "ALL ON", "ALL OFF");
+  show_switch(s_master, s_cfg.enabled, "ALARM ON", "ALARM OFF");
   for (int i = 0; i < rows(); i++)
   {
     const lnd_alarm_rule_t *r = &lnd_alarm_defaults[i];
@@ -174,11 +197,12 @@ void lnd_alarm_settings_open(const lnd_layout_t *layout)
 {
   s_touch_ms = now_ms();
   s_page = box(lv_layer_top(), 0, 0, LND_LCD_WIDTH, LND_LCD_HEIGHT, COLOR_BG);
-  lv_obj_set_pos(text(s_page, &lv_font_montserrat_48, "ALARMS"), 14, 16);
-  s_master = button(MASTER_X, 8, MASTER_W, COLOR_ON, &lv_font_montserrat_36, "");
-  s_log = button(LOG_X, 8, LOG_W, COLOR_OFF, &lv_font_montserrat_36, "");
+  s_master = button(MASTER_X, 8, HEADER_W, COLOR_ON, &lv_font_montserrat_26, "");
+  s_log = button(LOG_X, 8, HEADER_W, COLOR_OFF, &lv_font_montserrat_26, "");
   show_log();
-  button(CLOSE_X, 8, CLOSE_W, COLOR_BTN, &lv_font_montserrat_36, "DONE");
+  s_demo = button(DEMO_X, 8, HEADER_W, COLOR_OFF, &lv_font_montserrat_26, "");
+  show_demo();
+  button(CLOSE_X, 8, HEADER_W, COLOR_BTN, &lv_font_montserrat_26, "DONE");
   for (int i = 0; i < rows(); i++)
   {
     const int y = HEADER_H + i * ROW_H;
@@ -217,16 +241,20 @@ void lnd_alarm_settings_tap(const lnd_layout_t *layout, int x, int y)
   const int row = y >= HEADER_H ? (y - HEADER_H) / ROW_H : -1;
   if (row < 0)
   {
-    if (in(x, CLOSE_X, CLOSE_W))
+    if (in(x, CLOSE_X, HEADER_W))
     {
       close_page();
       return;
     }
-    if (in(x, LOG_X, LOG_W))
+    if (in(x, DEMO_X, HEADER_W))
+    {
+      toggle_demo();
+    }
+    if (in(x, LOG_X, HEADER_W))
     {
       lnd_log_view_toggle();
     }
-    if (in(x, MASTER_X, MASTER_W))
+    if (in(x, MASTER_X, HEADER_W))
     {
       s_cfg.enabled = !s_cfg.enabled;
       changed = true;
