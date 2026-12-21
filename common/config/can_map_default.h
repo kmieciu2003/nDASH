@@ -22,4 +22,31 @@
     "der\":\"intel\",\"signed\":false,\"factor\":0.001,\"offset\":0,\"timeout\":2000},{\"signal\":\"afr\",\"id\":\"0x207\",\"" \
     "ext\":false,\"start\":0,\"len\":16,\"order\":\"intel\",\"signed\":false,\"factor\":0.00147,\"offset\":0,\"timeout\":2" \
     "000},{\"signal\":\"fuel_press\",\"id\":\"0x207\",\"ext\":false,\"start\":32,\"len\":16,\"order\":\"intel\",\"signed\":fa" \
-    "lse,\"factor\":0.0333,\"offset\":0,\"timeout\":2000}]}"
+    "lse,\"factor\":0.0333,\"offset\":0,\"timeout\":2000},{\"signal\":\"tps\",\"id\":\"0x202\",\"ext\":false,\"start\":16,\"" \
+    "len\":16,\"order\":\"intel\",\"signed\":true,\"factor\":0.01,\"offset\":0,\"timeout\":2000},{\"signal\":\"pedal\",\"id" \
+    "\":\"0x202\",\"ext\":false,\"start\":0,\"len\":16,\"order\":\"intel\",\"signed\":true,\"factor\":0.01,\"offset\":0,\"tim" \
+    "eout\":2000},{\"signal\":\"wastegate\",\"id\":\"0x202\",\"ext\":false,\"start\":48,\"len\":16,\"order\":\"intel\",\"sign" \
+    "ed\":true,\"factor\":0.01,\"offset\":0,\"timeout\":2000},{\"signal\":\"timing\",\"id\":\"0x201\",\"ext\":false,\"start" \
+    "\":16,\"len\":16,\"order\":\"intel\",\"signed\":true,\"factor\":0.02,\"offset\":0,\"timeout\":2000},{\"signal\":\"gear" \
+    "\",\"id\":\"0x200\",\"ext\":false,\"start\":40,\"len\":8,\"order\":\"intel\",\"signed\":false,\"factor\":1,\"offset\":0,\"" \
+    "timeout\":2000},{\"signal\":\"inj_duty\",\"id\":\"0x201\",\"ext\":false,\"start\":32,\"len\":8,\"order\":\"intel\",\"sig" \
+    "ned\":false,\"factor\":0.5,\"offset\":0,\"timeout\":2000},{\"signal\":\"inj_pw\",\"id\":\"0x205\",\"ext\":false,\"star" \
+    "t\":32,\"len\":16,\"order\":\"intel\",\"signed\":false,\"factor\":0.003333333,\"offset\":0,\"timeout\":2000},{\"sign" \
+    "al\":\"maf\",\"id\":\"0x205\",\"ext\":false,\"start\":16,\"len\":16,\"order\":\"intel\",\"signed\":false,\"factor\":0.01," \
+    "\"offset\":0,\"timeout\":2000},{\"signal\":\"fuel_flow\",\"id\":\"0x206\",\"ext\":false,\"start\":16,\"len\":16,\"order" \
+    "\":\"intel\",\"signed\":false,\"factor\":0.005,\"offset\":0,\"timeout\":2000},{\"signal\":\"fuel_trim\",\"id\":\"0x206" \
+    "\",\"ext\":false,\"start\":32,\"len\":16,\"order\":\"intel\",\"signed\":true,\"factor\":0.01,\"offset\":0,\"timeout\":2" \
+    "000},{\"signal\":\"fuel_rail\",\"id\":\"0x207\",\"ext\":false,\"start\":48,\"len\":16,\"order\":\"intel\",\"signed\":fal" \
+    "se,\"factor\":0.1,\"offset\":0,\"timeout\":2000},{\"signal\":\"afr2\",\"id\":\"0x207\",\"ext\":false,\"start\":16,\"len" \
+    "\":16,\"order\":\"intel\",\"signed\":false,\"factor\":0.00147,\"offset\":0,\"timeout\":2000},{\"signal\":\"ethanol\"," \
+    "\"id\":\"0x201\",\"ext\":false,\"start\":56,\"len\":8,\"order\":\"intel\",\"signed\":false,\"factor\":1,\"offset\":0,\"ti" \
+    "meout\":2000},{\"signal\":\"knock_count\",\"id\":\"0x205\",\"ext\":false,\"start\":48,\"len\":16,\"order\":\"intel\",\"s" \
+    "igned\":false,\"factor\":1,\"offset\":0,\"timeout\":2000},{\"signal\":\"egt1\",\"id\":\"0x209\",\"ext\":false,\"start\"" \
+    ":0,\"len\":8,\"order\":\"intel\",\"signed\":false,\"factor\":5,\"offset\":0,\"timeout\":2000},{\"signal\":\"egt2\",\"id" \
+    "\":\"0x209\",\"ext\":false,\"start\":8,\"len\":8,\"order\":\"intel\",\"signed\":false,\"factor\":5,\"offset\":0,\"timeou" \
+    "t\":2000},{\"signal\":\"fuel_temp\",\"id\":\"0x204\",\"ext\":false,\"start\":40,\"len\":8,\"order\":\"intel\",\"signed\":" \
+    "false,\"factor\":1,\"offset\":-40,\"timeout\":2000},{\"signal\":\"aux1_temp\",\"id\":\"0x203\",\"ext\":false,\"start\"" \
+    ":32,\"len\":8,\"order\":\"intel\",\"signed\":false,\"factor\":1,\"offset\":-40,\"timeout\":2000},{\"signal\":\"aux2_t" \
+    "emp\",\"id\":\"0x203\",\"ext\":false,\"start\":40,\"len\":8,\"order\":\"intel\",\"signed\":false,\"factor\":1,\"offset\":" \
+    "-40,\"timeout\":2000},{\"signal\":\"ecu_temp\",\"id\":\"0x203\",\"ext\":false,\"start\":48,\"len\":8,\"order\":\"intel\"" \
+    ",\"signed\":false,\"factor\":1,\"offset\":-40,\"timeout\":2000}]}"

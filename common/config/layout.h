@@ -30,7 +30,8 @@
 // A screen is a flat list of widgets drawn in list order, the first one at the
 // bottom. Coordinates x, y are pixels from the top-left corner of the screen.
 // Widget types:
-//   "tile"      the value with a title and a unit on a panel
+//   "tile"      the value with a title and a unit on a panel; with "pick": 1..6 a tap on it opens the list of
+//               the signals (common/pick), "signal" is what it shows until something is picked
 //   "dial"      a round scale with coloured zones, a needle and, optionally, a number in the middle
 //   "bar"       a horizontal or vertical bar filling with the value, with scale marks beside it
 //   "segments"  a row of lamps (shift light) lighting up with the value
@@ -51,7 +52,7 @@
 
 #define LND_LAYOUT_MAX_ZONES 4
 #define LND_LAYOUT_MAX_LABELS 16
-#define LND_LAYOUT_MAX_SIGNALS 16 // <= LND_SIGNAL_MAX_COUNT (common/signals)
+#define LND_LAYOUT_MAX_SIGNALS 32 // <= LND_SIGNAL_MAX_COUNT (common/signals)
 #define LND_LAYOUT_MAX_SEGMENTS 32
 #define LND_FONT_NAME_LEN 32  // a built-in font name, or the file name of a font of the media partition
 #define LND_MEDIA_NAME_LEN 32  // a file name in the media partition (up to 31 characters)
@@ -124,6 +125,7 @@ typedef struct {
   lnd_accent_t accent;
   uint8_t accent_w;
   uint32_t accent_color;
+  uint8_t pick;          // the driver picks the signal on the screen: the slot, 1..LND_PICK_SLOTS (0 - the signal is fixed)
   bool zone_bg, zone_accent, zone_border;  // these parts take the colour of the signal's zone (none - the base colour)
 } lnd_tile_t;
 

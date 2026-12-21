@@ -15,7 +15,7 @@
 // values; registering names takes a spinlock and is rare (screen build, table change).
 
 #define LND_SIGNAL_NAME_MAX 16
-#define LND_SIGNAL_MAX_COUNT 24
+#define LND_SIGNAL_MAX_COUNT 48
 
 // Finds a signal by name or creates it. min/max is the expected range (only used by
 // the generator; updated on repeated registration). Returns the id, or -1 if the

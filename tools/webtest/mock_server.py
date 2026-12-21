@@ -151,8 +151,8 @@ LAYOUT_DEFAULT_H = os.path.join(ROOT, "common", "config", "layout_default.h")
 CAN_MAP_DEFAULT_H = os.path.join(ROOT, "common", "config", "can_map_default.h")
 
 LAYOUT_JSON_MAX = 16384    # LND_LAYOUT_JSON_MAX
-CAN_MAP_JSON_MAX = 4096    # LND_CAN_MAP_JSON_MAX
-CAN_MAP_MAX = 24           # LND_CAN_MAP_MAX
+CAN_MAP_JSON_MAX = 8192    # LND_CAN_MAP_JSON_MAX
+CAN_MAP_MAX = 40           # LND_CAN_MAP_MAX
 MAX_SCREENS = 8            # LND_UI_MAX_SCREENS
 BRIGHTNESS_MIN = 5         # LND_BRIGHTNESS_MIN_PCT
 PASSWORD_MIN, PASSWORD_MAX = 4, 64           # LND_AUTH_PASSWORD_*

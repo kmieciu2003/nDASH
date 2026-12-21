@@ -184,6 +184,7 @@
 #define LND_PDM_CMD_GAP_MS 100
 #define LND_PDM_NVS_KEY "pdm"
 #define LND_ALARM_NVS_KEY "alarms"
+#define LND_PICK_NVS_KEY "pick"
 #define LND_PDM_JSON_MAX 2048
 
 // ------------------------------------------------------------------
@@ -216,7 +217,7 @@
 #define LND_CAN_MAP_NVS_KEY "can_map"
 #define LND_BENCH_CMDS_NVS_KEY "bench_cmds"
 #define LND_BENCH_CMDS_JSON_MAX 8192
-#define LND_CAN_MAP_JSON_MAX 4096
+#define LND_CAN_MAP_JSON_MAX 8192
 
 // FPS / frame-time overlay. Set at build time: idf.py -D NDASH_UI_SHOW_FPS=0 build
 // (1 by default; tools/build_release.py passes 0).

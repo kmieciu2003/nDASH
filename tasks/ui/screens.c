@@ -2,6 +2,7 @@
 #include "board.h"
 #include "fonts.h"
 #include "images.h"
+#include "pick_page.h"
 #include "pdm.h"
 #include "settings.h"
 #include "signals.h"
@@ -611,6 +612,23 @@ static void destroy_screen(ui_screen_t *u)
   free(u);
 }
 
+// A tile with "pick" shows what the driver has picked. A kPa sensor is shown in bar, as on the other screens.
+static void apply_pick(const lnd_layout_t *l, lnd_widget_t *c)
+{
+  if (c->type != LND_WIDGET_TILE || c->tile.pick == 0)
+  {
+    return;
+  }
+  strlcpy(c->signal, lnd_pick_page_signal(l, c->tile.pick, c->signal), sizeof(c->signal));
+  const lnd_signal_def_t *d = lnd_layout_find_signal(l, c->signal);
+  if (d != NULL && d->units == LND_UNIT_NONE && strcmp(d->unit, "kPa") == 0 && c->unit[0] == '\0')
+  {
+    strlcpy(c->unit, "bar", sizeof(c->unit));
+    c->div = 100.0f;
+    c->decimals = 1;
+  }
+}
+
 static ui_screen_t *build_screen(const lnd_layout_t *layout, int index)
 {
   ui_screen_t *u = calloc(1, sizeof(*u));
@@ -620,7 +638,11 @@ static ui_screen_t *build_screen(const lnd_layout_t *layout, int index)
     return NULL;
   }
   u->layout = *layout;
-  const lnd_screen_t *sc = &u->layout.screens[index];
+  lnd_screen_t *sc = &u->layout.screens[index];
+  for (int i = 0; i < sc->widget_count; i++)
+  {
+    apply_pick(&u->layout, &sc->widgets[i]);
+  }
 
   u->scr = lv_obj_create(NULL);
   lv_obj_set_scrollable(u->scr, false);
@@ -998,20 +1020,26 @@ void lnd_screens_update(void)
   }
 }
 
-void lnd_screens_tap(int x, int y)
+int lnd_screens_tap(int x, int y)
 {
   if (s_screen == NULL)
   {
-    return;
+    return 0;
   }
   for (int i = 0; i < s_screen->w_count; i++)
   {
     const lnd_widget_t *c = s_screen->w[i].cfg;
-    if (c->type != LND_WIDGET_PDM || x < c->x || x >= (int)c->x + c->w || y < c->y || y >= (int)c->y + c->h)
+    const bool pick = c->type == LND_WIDGET_TILE && c->tile.pick != 0;
+    if ((c->type != LND_WIDGET_PDM && !pick) || x < c->x || x >= (int)c->x + c->w || y < c->y || y >= (int)c->y + c->h)
     {
       continue;
     }
+    if (pick)
+    {
+      return c->tile.pick;
+    }
     lnd_pdm_toggle(c->channel);  // no toast: the state bar and the current show the change
-    return;
+    return 0;
   }
+  return 0;
 }

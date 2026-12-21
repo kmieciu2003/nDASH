@@ -22,7 +22,7 @@
 // "id" is a number or a string ("0x201"); "ext" tells an 11-bit ID from a 29-bit one.
 // Several entries may use the same frame; the same signal may appear only once.
 
-#define LND_CAN_MAP_MAX 24
+#define LND_CAN_MAP_MAX 40
 #define LND_CAN_SIGNAL_NAME_LEN 16
 
 typedef struct {

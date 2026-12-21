@@ -7,6 +7,7 @@
 #include "layout.h"
 #include "overlay.h"
 #include "pdm.h"
+#include "pick_page.h"
 #include "screens.h"
 #include "settings.h"
 #include "signals.h"
@@ -72,6 +73,35 @@ static lv_display_t *lvgl_start(void)
   return disp;
 }
 
+// A page over the whole screen: the alarm settings or the list of signals.
+static bool page_open(void)
+{
+  return lnd_alarm_settings_is_open() || lnd_pick_page_is_open();
+}
+
+static void take_tap(const lnd_layout_t *layout, int x, int y)
+{
+  if (lnd_alarm_settings_is_open())
+  {
+    lnd_alarm_settings_tap(layout, x, y);
+  }
+  else if (lnd_pick_page_is_open())
+  {
+    if (lnd_pick_page_tap(layout, x, y))
+    {
+      lnd_screens_rebuild(layout);
+    }
+  }
+  else
+  {
+    const int slot = lnd_screens_tap(x, y);
+    if (slot != 0)
+    {
+      lnd_pick_page_open(layout, slot);
+    }
+  }
+}
+
 static void ui_task(void *arg)
 {
   (void)arg;
@@ -85,6 +115,7 @@ static void ui_task(void *arg)
   lnd_display_settings_t shown_units;
   lnd_settings_get_display(&shown_units);
   lnd_layout_copy(layout);
+  lnd_pick_page_init();
   lvgl_port_lock(0);
   lnd_screens_rebuild(layout);
   lnd_fps_overlay_start(disp);
@@ -134,29 +165,23 @@ static void ui_task(void *arg)
     if (atomic_exchange(&s_tap_pending, false))
     {
       lvgl_port_lock(0);
-      if (lnd_alarm_settings_is_open())
-      {
-        lnd_alarm_settings_tap(layout, atomic_load(&s_tap_x), atomic_load(&s_tap_y));
-      }
-      else
-      {
-        lnd_screens_tap(atomic_load(&s_tap_x), atomic_load(&s_tap_y));
-      }
+      take_tap(layout, atomic_load(&s_tap_x), atomic_load(&s_tap_y));
       lvgl_port_unlock();
     }
 
     lvgl_port_lock(0);
-    if (atomic_exchange(&s_hold_pending, false) && !lnd_alarm_settings_is_open())
+    if (atomic_exchange(&s_hold_pending, false) && !page_open())
     {
       lnd_alarm_settings_open(layout);
     }
     lnd_alarm_settings_update();
-    atomic_store(&s_settings_open, lnd_alarm_settings_is_open());
-    if (!lnd_alarm_settings_is_open())  // the settings cover the whole screen
+    lnd_pick_page_update();
+    atomic_store(&s_settings_open, page_open());
+    if (!page_open())  // a page covers the whole screen
     {
       lnd_screens_update();
     }
-    lnd_alarm_view_update(layout);
+    lnd_alarm_view_update(layout, page_open());
     if (now_ms - last_overlay_ms >= OVERLAY_PERIOD_MS)
     {
       last_overlay_ms = now_ms;

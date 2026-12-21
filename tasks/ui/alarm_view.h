@@ -9,7 +9,8 @@ extern "C" {
 // The driver's alarms on top of every screen: the whole screen flashes red and a bar at the bottom shows
 // the name and the value (common/alarm decides what is an alarm). LVGL lock held for both calls.
 void lnd_alarm_view_init(void);
-void lnd_alarm_view_update(const lnd_layout_t *layout);  // every tick of the UI task
+// Every tick of the UI task. page_open: a settings page covers the screen, nothing flashes over it.
+void lnd_alarm_view_update(const lnd_layout_t *layout, bool page_open);
 
 // A signal as the layout and the unit settings show it.
 const char *lnd_alarm_title(const lnd_layout_t *layout, const char *signal);

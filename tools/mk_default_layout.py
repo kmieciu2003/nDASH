@@ -5,7 +5,7 @@ to the CAN preset in common/config/can_map_default.h.
 The layout is described here, in one place, with the palette and the helpers; the header is generated. Run it after
 changing the design:   python tools/mk_default_layout.py
 
-The limits of the firmware are checked here as well (16 live widgets and 2 dials on a screen, 16 signals).
+The limits of the firmware are checked here as well (16 live widgets and 2 dials on a screen, 32 signals).
 """
 import json
 import os
@@ -74,6 +74,37 @@ SIGNALS = [
     dict(name="fuel_level", title="FUEL", unit="%", min=0, max=100, decimals=0,
          zones=[zone(0, 10, RED), zone(10, 20, AMBER, False)]),
 ]
+
+
+def more(name, title, unit, lo, hi, decimals, frame, start, length, factor, offset=0, signed=False, **extra):
+    """A signal nothing shows by default, for the tiles the driver picks, together with its field of the rusEFI
+    verbose broadcast (rusEFI_CAN_verbose.dbc)."""
+    SIGNALS.append(dict(name=name, title=title, unit=unit, min=lo, max=hi, decimals=decimals, **extra))
+    MORE_CAN.append(dict(signal=name, id="0x%X" % frame, ext=False, start=start, len=length, order="intel", signed=signed,
+                         factor=factor, offset=offset, timeout=2000))
+
+
+MORE_CAN = []
+more("tps", "THROTTLE", "%", 0, 100, 0, 0x202, 16, 16, 0.01, signed=True)
+more("pedal", "PEDAL", "%", 0, 100, 0, 0x202, 0, 16, 0.01, signed=True)
+more("wastegate", "WASTEGATE", "%", 0, 100, 0, 0x202, 48, 16, 0.01, signed=True)
+more("timing", "IGNITION", "deg", -20, 50, 1, 0x201, 16, 16, 0.02, signed=True)
+more("gear", "GEAR", "", 0, 6, 0, 0x200, 40, 8, 1)
+more("inj_duty", "INJ DUTY", "%", 0, 100, 0, 0x201, 32, 8, 0.5, zones=[zone(80, 90, AMBER, False), zone(90, 100, RED)])
+more("inj_pw", "INJ PULSE", "ms", 0, 25, 1, 0x205, 32, 16, 0.003333333)
+more("maf", "AIR FLOW", "kg/h", 0, 650, 0, 0x205, 16, 16, 0.01)
+more("fuel_flow", "FUEL FLOW", "g/s", 0, 60, 1, 0x206, 16, 16, 0.005)
+more("fuel_trim", "FUEL TRIM", "%", -25, 25, 1, 0x206, 32, 16, 0.01, signed=True)
+more("fuel_rail", "FUEL RAIL", "bar", 0, 200, 0, 0x207, 48, 16, 0.1)
+more("afr2", "AFR 2", "", 10, 20, 1, 0x207, 16, 16, 0.00147)
+more("ethanol", "ETHANOL", "%", 0, 100, 0, 0x201, 56, 8, 1)
+more("knock_count", "KNOCKS", "", 0, 100, 0, 0x205, 48, 16, 1)
+more("egt1", "EGT 1", "°C", 0, 1100, 0, 0x209, 0, 8, 5, temp=True, zones=[zone(850, 920, AMBER, False), zone(920, 1100, RED)])
+more("egt2", "EGT 2", "°C", 0, 1100, 0, 0x209, 8, 8, 5, temp=True, zones=[zone(850, 920, AMBER, False), zone(920, 1100, RED)])
+more("fuel_temp", "FUEL TEMP", "°C", 0, 100, 0, 0x204, 40, 8, 1, -40, temp=True)
+more("aux1_temp", "AUX 1 TEMP", "°C", 0, 150, 0, 0x203, 32, 8, 1, -40, temp=True)
+more("aux2_temp", "AUX 2 TEMP", "°C", 0, 150, 0, 0x203, 40, 8, 1, -40, temp=True)
+more("ecu_temp", "ECU TEMP", "°C", 0, 100, 0, 0x203, 48, 8, 1, -40, temp=True)
 
 BAR_UNIT = dict(unit="bar", div=100, decimals=1)   # kPa pressures of the sensors in bar
 
@@ -153,20 +184,18 @@ def screens():
         w.append(tile_b(200 + 200 * i, 379, sig, **ex))
     s.append(dict(bg_color=BG, widgets=w))
 
-    # 4. PDM (style A): the 16 channels of the power distribution module as a 4 x 4 grid of switches
-    # (a tap turns a channel on/off). The names come from the PDM page of the web interface; the
-    # screen is dead weight until the PDM is enabled there.
+    # 4. Own (style A, big digits): six tiles, a tap on one opens the list of all the signals ("pick").
     w = []
-    for n in range(16):
-        w.append(dict(type="pdm", x=4 + 199 * (n % 4), y=4 + 117 * (n // 4), w=194, h=112, channel=n + 1,
-                      font="orbitron_36", color=TEXT, bg_color=PANEL, border_w=1, border_color=EDGE, radius=10,
-                      name_font="20", name_color=DIM, on_color=ACC_ELEC, off_color="#4a545f", err_color=RED))
+    for n, (sig, acc) in enumerate([("coolant", ACC_TEMP), ("oil_temp", ACC_TEMP), ("oil_press", ACC_PRESS),
+                                    ("afr", ACC_MIX), ("boost", ACC_PRESS), ("vbat", ACC_ELEC)]):
+        w.append(tile_a(4 + 266 * (n % 3), 4 + 238 * (n // 3), 260, 234, sig, acc, "left", pick=n + 1, font="russo_64",
+                        value_dy=62, title_font="26", unit_font="26"))
     s.append(dict(bg_color=BG, widgets=w))
     return s
 
 
 def check(doc):
-    assert len(doc["signals"]) <= 16
+    assert len(doc["signals"]) <= 32
     names = {g["name"] for g in doc["signals"]}
     for n, sc in enumerate(doc["screens"], 1):
         live = [x for x in sc["widgets"] if x["type"] not in ("text",)]
@@ -199,7 +228,7 @@ def main():
 //   1. Main   (style A) a tachometer with a picture needle and a shift light, five tiles on each side
 //   2. Tuning (style B) two analog gauges (boost, mixture) with neon needles and four tiles
 //   3. Drive  (style B) the rpm bar, the speed in big digits, five identical tiles in the bottom right corner
-//   4. PDM    (style A) the 16 channels of the power distribution module as switches (the PDM page of the web)
+//   4. Own    (style A) six big tiles, the driver picks the signal of each one by a tap
 // Colour zones are examples: set the limits of the engine on the "Signals" tab of the editor. A red zone fills the
 // panel of a tile, an amber one ("fill": false) colours the number.
 // Pressures: MAP and boost follow the pressure units of the settings; the sensors are shown in bar (value / 100).
@@ -218,7 +247,8 @@ def main():
     if not any(e["signal"] == "boost" for e in ents):
         m = next(e for e in ents if e["signal"] == "map")
         ents.insert(ents.index(m) + 1, {**m, "signal": "boost"})
-    assert len(json.dumps(can, separators=(",", ":"))) < 4096
+    ents.extend(m for m in MORE_CAN if not any(e["signal"] == m["signal"] for e in ents))
+    assert len(ents) <= 40 and len(json.dumps(can, separators=(",", ":"))) < 8192
     head = head.replace("Pressures are kPa", "\"boost\" is the field of \"map\" again (the display subtracts the atmosphere).\n// Pressures are kPa") \
         if "\"boost\"" not in head else head
     open(CAN_H, "w", encoding="utf-8", newline="\n").write(

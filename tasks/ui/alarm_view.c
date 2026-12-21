@@ -83,7 +83,7 @@ void lnd_alarm_value_text(const lnd_layout_t *layout, const char *signal, float 
   snprintf(txt, size, "%.*f %s", shown.decimals, (double)shown.value, shown.unit);
 }
 
-void lnd_alarm_view_update(const lnd_layout_t *layout)
+void lnd_alarm_view_update(const lnd_layout_t *layout, bool page_open)
 {
   static int last = -1;
   static uint32_t since, text_ms;
@@ -91,8 +91,7 @@ void lnd_alarm_view_update(const lnd_layout_t *layout)
 
   const uint32_t now = (uint32_t)(esp_timer_get_time() / 1000);
   lnd_alarm_update(&s_state, lnd_alarm_defaults, lnd_alarm_settings_get(), lnd_alarm_default_count, signal_value);
-  // The settings are on top of the screen: nothing flashes there, the alarm goes on when they are closed.
-  const int shown = lnd_alarm_settings_is_open() ? -1 : lnd_alarm_shown(&s_state, lnd_alarm_default_count, now);
+  const int shown = page_open ? -1 : lnd_alarm_shown(&s_state, lnd_alarm_default_count, now);
 
   if ((shown >= 0) != (last >= 0))
   {

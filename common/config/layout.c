@@ -147,6 +147,7 @@ static void parse_tile(const cJSON *j, lnd_widget_t *w)
   get_i16(j, "title_dy", -300, 300, &t->title_dy);
   get_i16(j, "unit_dx", -300, 300, &t->unit_dx);
   get_i16(j, "unit_dy", -300, 300, &t->unit_dy);
+  get_u8(j, "pick", 0, 255, &t->pick);
   get_u8(j, "accent_w", 1, 200, &t->accent_w);
   get_color(j, "accent_color", &t->accent_color);
   get_bool(j, "zone_bg", &t->zone_bg);

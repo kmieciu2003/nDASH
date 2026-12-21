@@ -5,7 +5,7 @@
 //   1. Main   (style A) a tachometer with a picture needle and a shift light, five tiles on each side
 //   2. Tuning (style B) two analog gauges (boost, mixture) with neon needles and four tiles
 //   3. Drive  (style B) the rpm bar, the speed in big digits, five identical tiles in the bottom right corner
-//   4. PDM    (style A) the 16 channels of the power distribution module as switches (the PDM page of the web)
+//   4. Own    (style A) six big tiles, the driver picks the signal of each one by a tap
 // Colour zones are examples: set the limits of the engine on the "Signals" tab of the editor. A red zone fills the
 // panel of a tile, an amber one ("fill": false) colours the number.
 // Pressures: MAP and boost follow the pressure units of the settings; the sensors are shown in bar (value / 100).
@@ -31,129 +31,127 @@
     "mals\":1,\"zones\":[{\"from\":8,\"to\":11.5,\"color\":\"#ff2a2a\"},{\"from\":11.5,\"to\":12.4,\"color\":\"#ffb000\",\"fi" \
     "ll\":false},{\"from\":15,\"to\":16,\"color\":\"#ff2a2a\"}]},{\"name\":\"fuel_level\",\"title\":\"FUEL\",\"unit\":\"%\",\"m" \
     "in\":0,\"max\":100,\"decimals\":0,\"zones\":[{\"from\":0,\"to\":10,\"color\":\"#ff2a2a\"},{\"from\":10,\"to\":20,\"color" \
-    "\":\"#ffb000\",\"fill\":false}]}],\"screens\":[{\"bg_color\":\"#000000\",\"widgets\":[{\"type\":\"segments\",\"x\":0,\"y" \
-    "\":4,\"w\":800,\"h\":22,\"signal\":\"rpm\",\"count\":14,\"gap\":4,\"start\":3000,\"end\":8000,\"zone_color\":true},{\"ty" \
-    "pe\":\"dial\",\"x\":180,\"y\":32,\"w\":440,\"signal\":\"rpm\",\"label_div\":1000,\"bg_color\":\"#101214\",\"bezel_color\"" \
-    ":\"#2b323b\",\"tick_color\":\"#f4f6f8\",\"minor_color\":\"#808a96\",\"label_color\":\"#f4f6f8\",\"ct_color\":\"#8b97a" \
-    "6\",\"bg_image\":\"bg_carbon.bin\",\"needle_image\":\"classic\",\"needle_scale\":290,\"show_hub\":false,\"zone_w\":" \
-    "20,\"center_text\":\"RPM\",\"ct_dy\":60},{\"type\":\"tile\",\"x\":4,\"y\":34,\"w\":168,\"h\":82,\"signal\":\"speed\",\"font" \
-    "\":\"orbitron_36\",\"color\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1,\"border_color\":\"#2b323b\",\"radius" \
-    "\":10,\"accent\":\"left\",\"accent_w\":5,\"accent_color\":\"#d5dbe3\",\"title_color\":\"#8b97a6\",\"unit_color\":\"#8b" \
-    "97a6\",\"zone_color\":true,\"zone_bg\":true},{\"type\":\"tile\",\"x\":4,\"y\":122,\"w\":168,\"h\":82,\"signal\":\"coolan" \
-    "t\",\"font\":\"orbitron_36\",\"color\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1,\"border_color\":\"#2b323b\"" \
-    ",\"radius\":10,\"accent\":\"left\",\"accent_w\":5,\"accent_color\":\"#2f9bff\",\"title_color\":\"#8b97a6\",\"unit_col" \
-    "or\":\"#8b97a6\",\"zone_color\":true,\"zone_bg\":true},{\"type\":\"tile\",\"x\":4,\"y\":210,\"w\":168,\"h\":82,\"signal\"" \
-    ":\"oil_temp\",\"font\":\"orbitron_36\",\"color\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1,\"border_color\":" \
-    "\"#2b323b\",\"radius\":10,\"accent\":\"left\",\"accent_w\":5,\"accent_color\":\"#2f9bff\",\"title_color\":\"#8b97a6\"," \
-    "\"unit_color\":\"#8b97a6\",\"zone_color\":true,\"zone_bg\":true},{\"type\":\"tile\",\"x\":4,\"y\":298,\"w\":168,\"h\":82" \
-    ",\"signal\":\"oil_press\",\"font\":\"orbitron_36\",\"color\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1,\"bord" \
-    "er_color\":\"#2b323b\",\"radius\":10,\"accent\":\"left\",\"accent_w\":5,\"accent_color\":\"#ff9f1a\",\"title_color\":" \
-    "\"#8b97a6\",\"unit_color\":\"#8b97a6\",\"zone_color\":true,\"zone_bg\":true,\"unit\":\"bar\",\"div\":100,\"decimals\":" \
-    "1},{\"type\":\"tile\",\"x\":4,\"y\":386,\"w\":168,\"h\":82,\"signal\":\"fuel_level\",\"font\":\"orbitron_36\",\"color\":\"#" \
-    "f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1,\"border_color\":\"#2b323b\",\"radius\":10,\"accent\":\"left\",\"acce" \
-    "nt_w\":5,\"accent_color\":\"#3ddc84\",\"title_color\":\"#8b97a6\",\"unit_color\":\"#8b97a6\",\"zone_color\":true,\"z" \
-    "one_bg\":true},{\"type\":\"tile\",\"x\":628,\"y\":34,\"w\":168,\"h\":82,\"signal\":\"boost\",\"font\":\"orbitron_36\",\"co" \
-    "lor\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1,\"border_color\":\"#2b323b\",\"radius\":10,\"accent\":\"righ" \
-    "t\",\"accent_w\":5,\"accent_color\":\"#ff9f1a\",\"title_color\":\"#8b97a6\",\"unit_color\":\"#8b97a6\",\"zone_color\"" \
-    ":true,\"zone_bg\":true},{\"type\":\"tile\",\"x\":628,\"y\":122,\"w\":168,\"h\":82,\"signal\":\"afr\",\"font\":\"orbitron_" \
+    "\":\"#ffb000\",\"fill\":false}]},{\"name\":\"tps\",\"title\":\"THROTTLE\",\"unit\":\"%\",\"min\":0,\"max\":100,\"decimals\"" \
+    ":0},{\"name\":\"pedal\",\"title\":\"PEDAL\",\"unit\":\"%\",\"min\":0,\"max\":100,\"decimals\":0},{\"name\":\"wastegate\",\"" \
+    "title\":\"WASTEGATE\",\"unit\":\"%\",\"min\":0,\"max\":100,\"decimals\":0},{\"name\":\"timing\",\"title\":\"IGNITION\",\"u" \
+    "nit\":\"deg\",\"min\":-20,\"max\":50,\"decimals\":1},{\"name\":\"gear\",\"title\":\"GEAR\",\"unit\":\"\",\"min\":0,\"max\":6," \
+    "\"decimals\":0},{\"name\":\"inj_duty\",\"title\":\"INJ DUTY\",\"unit\":\"%\",\"min\":0,\"max\":100,\"decimals\":0,\"zones" \
+    "\":[{\"from\":80,\"to\":90,\"color\":\"#ffb000\",\"fill\":false},{\"from\":90,\"to\":100,\"color\":\"#ff2a2a\"}]},{\"nam" \
+    "e\":\"inj_pw\",\"title\":\"INJ PULSE\",\"unit\":\"ms\",\"min\":0,\"max\":25,\"decimals\":1},{\"name\":\"maf\",\"title\":\"AI" \
+    "R FLOW\",\"unit\":\"kg/h\",\"min\":0,\"max\":650,\"decimals\":0},{\"name\":\"fuel_flow\",\"title\":\"FUEL FLOW\",\"unit\"" \
+    ":\"g/s\",\"min\":0,\"max\":60,\"decimals\":1},{\"name\":\"fuel_trim\",\"title\":\"FUEL TRIM\",\"unit\":\"%\",\"min\":-25,\"" \
+    "max\":25,\"decimals\":1},{\"name\":\"fuel_rail\",\"title\":\"FUEL RAIL\",\"unit\":\"bar\",\"min\":0,\"max\":200,\"decima" \
+    "ls\":0},{\"name\":\"afr2\",\"title\":\"AFR 2\",\"unit\":\"\",\"min\":10,\"max\":20,\"decimals\":1},{\"name\":\"ethanol\",\"t" \
+    "itle\":\"ETHANOL\",\"unit\":\"%\",\"min\":0,\"max\":100,\"decimals\":0},{\"name\":\"knock_count\",\"title\":\"KNOCKS\",\"u" \
+    "nit\":\"\",\"min\":0,\"max\":100,\"decimals\":0},{\"name\":\"egt1\",\"title\":\"EGT 1\",\"unit\":\"°C\",\"min\":0,\"max\":110" \
+    "0,\"decimals\":0,\"temp\":true,\"zones\":[{\"from\":850,\"to\":920,\"color\":\"#ffb000\",\"fill\":false},{\"from\":920" \
+    ",\"to\":1100,\"color\":\"#ff2a2a\"}]},{\"name\":\"egt2\",\"title\":\"EGT 2\",\"unit\":\"°C\",\"min\":0,\"max\":1100,\"decim" \
+    "als\":0,\"temp\":true,\"zones\":[{\"from\":850,\"to\":920,\"color\":\"#ffb000\",\"fill\":false},{\"from\":920,\"to\":11" \
+    "00,\"color\":\"#ff2a2a\"}]},{\"name\":\"fuel_temp\",\"title\":\"FUEL TEMP\",\"unit\":\"°C\",\"min\":0,\"max\":100,\"decim" \
+    "als\":0,\"temp\":true},{\"name\":\"aux1_temp\",\"title\":\"AUX 1 TEMP\",\"unit\":\"°C\",\"min\":0,\"max\":150,\"decimals" \
+    "\":0,\"temp\":true},{\"name\":\"aux2_temp\",\"title\":\"AUX 2 TEMP\",\"unit\":\"°C\",\"min\":0,\"max\":150,\"decimals\":0" \
+    ",\"temp\":true},{\"name\":\"ecu_temp\",\"title\":\"ECU TEMP\",\"unit\":\"°C\",\"min\":0,\"max\":100,\"decimals\":0,\"temp" \
+    "\":true}],\"screens\":[{\"bg_color\":\"#000000\",\"widgets\":[{\"type\":\"segments\",\"x\":0,\"y\":4,\"w\":800,\"h\":22,\"" \
+    "signal\":\"rpm\",\"count\":14,\"gap\":4,\"start\":3000,\"end\":8000,\"zone_color\":true},{\"type\":\"dial\",\"x\":180,\"" \
+    "y\":32,\"w\":440,\"signal\":\"rpm\",\"label_div\":1000,\"bg_color\":\"#101214\",\"bezel_color\":\"#2b323b\",\"tick_col" \
+    "or\":\"#f4f6f8\",\"minor_color\":\"#808a96\",\"label_color\":\"#f4f6f8\",\"ct_color\":\"#8b97a6\",\"bg_image\":\"bg_ca" \
+    "rbon.bin\",\"needle_image\":\"classic\",\"needle_scale\":290,\"show_hub\":false,\"zone_w\":20,\"center_text\":\"RP" \
+    "M\",\"ct_dy\":60},{\"type\":\"tile\",\"x\":4,\"y\":34,\"w\":168,\"h\":82,\"signal\":\"speed\",\"font\":\"orbitron_36\",\"col" \
+    "or\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1,\"border_color\":\"#2b323b\",\"radius\":10,\"accent\":\"left\"" \
+    ",\"accent_w\":5,\"accent_color\":\"#d5dbe3\",\"title_color\":\"#8b97a6\",\"unit_color\":\"#8b97a6\",\"zone_color\":t" \
+    "rue,\"zone_bg\":true},{\"type\":\"tile\",\"x\":4,\"y\":122,\"w\":168,\"h\":82,\"signal\":\"coolant\",\"font\":\"orbitron_" \
     "36\",\"color\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1,\"border_color\":\"#2b323b\",\"radius\":10,\"accent" \
-    "\":\"right\",\"accent_w\":5,\"accent_color\":\"#b36bff\",\"title_color\":\"#8b97a6\",\"unit_color\":\"#8b97a6\",\"zone" \
-    "_color\":true,\"zone_bg\":true},{\"type\":\"tile\",\"x\":628,\"y\":210,\"w\":168,\"h\":82,\"signal\":\"iat\",\"font\":\"or" \
-    "bitron_36\",\"color\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1,\"border_color\":\"#2b323b\",\"radius\":10," \
-    "\"accent\":\"right\",\"accent_w\":5,\"accent_color\":\"#2f9bff\",\"title_color\":\"#8b97a6\",\"unit_color\":\"#8b97a6" \
-    "\",\"zone_color\":true,\"zone_bg\":true},{\"type\":\"tile\",\"x\":628,\"y\":298,\"w\":168,\"h\":82,\"signal\":\"fuel_pre" \
-    "ss\",\"font\":\"orbitron_36\",\"color\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1,\"border_color\":\"#2b323b" \
-    "\",\"radius\":10,\"accent\":\"right\",\"accent_w\":5,\"accent_color\":\"#ff9f1a\",\"title_color\":\"#8b97a6\",\"unit_c" \
-    "olor\":\"#8b97a6\",\"zone_color\":true,\"zone_bg\":true,\"unit\":\"bar\",\"div\":100,\"decimals\":1},{\"type\":\"tile\"" \
-    ",\"x\":628,\"y\":386,\"w\":168,\"h\":82,\"signal\":\"vbat\",\"font\":\"orbitron_36\",\"color\":\"#f4f6f8\",\"bg_color\":\"#" \
-    "15191e\",\"border_w\":1,\"border_color\":\"#2b323b\",\"radius\":10,\"accent\":\"right\",\"accent_w\":5,\"accent_colo" \
-    "r\":\"#3ddc84\",\"title_color\":\"#8b97a6\",\"unit_color\":\"#8b97a6\",\"zone_color\":true,\"zone_bg\":true}]},{\"bg" \
-    "_color\":\"#000000\",\"widgets\":[{\"type\":\"dial\",\"x\":10,\"y\":8,\"w\":380,\"signal\":\"boost\",\"bg_color\":\"#03080" \
-    "c\",\"bezel_color\":\"#0a3a44\",\"tick_color\":\"#aef3ff\",\"minor_color\":\"#4a6f78\",\"label_color\":\"#aef3ff\",\"l" \
-    "abel_font\":\"jura_24\",\"needle_image\":\"neon\",\"needle_scale\":256,\"show_hub\":false,\"bezel_w\":10,\"zone_w\"" \
-    ":14,\"needle_margin\":60,\"center_value\":true,\"cv_font\":\"michroma_36\",\"cv_color\":\"#d8faff\",\"ct_font\":\"j" \
-    "ura_24\",\"ct_color\":\"#4fb3c4\",\"ticks\":26,\"major_every\":5,\"center_text\":\"BOOST\",\"cv_dx\":70,\"cv_dy\":75," \
-    "\"ct_dx\":70,\"ct_dy\":118},{\"type\":\"dial\",\"x\":410,\"y\":8,\"w\":380,\"signal\":\"afr\",\"bg_color\":\"#03080c\",\"be" \
-    "zel_color\":\"#0a3a44\",\"tick_color\":\"#aef3ff\",\"minor_color\":\"#4a6f78\",\"label_color\":\"#aef3ff\",\"label_f" \
-    "ont\":\"jura_24\",\"needle_image\":\"neon\",\"needle_scale\":256,\"show_hub\":false,\"bezel_w\":10,\"zone_w\":14,\"n" \
-    "eedle_margin\":60,\"center_value\":true,\"cv_font\":\"michroma_36\",\"cv_color\":\"#d8faff\",\"ct_font\":\"jura_24" \
-    "\",\"ct_color\":\"#4fb3c4\",\"rotation\":135,\"ticks\":21,\"major_every\":2,\"center_text\":\"AFR\",\"cv_dy\":95,\"ct_" \
-    "dy\":138},{\"type\":\"tile\",\"x\":10,\"y\":396,\"w\":190,\"h\":80,\"signal\":\"rpm\",\"font\":\"michroma_36\",\"color\":\"#" \
-    "d8faff\",\"bg_color\":\"#05080c\",\"border_w\":1,\"border_color\":\"#00cfe8\",\"radius\":4,\"accent\":\"none\",\"title" \
-    "_font\":\"14\",\"unit_font\":\"14\",\"title_color\":\"#4fb3c4\",\"unit_color\":\"#4fb3c4\",\"zone_color\":true,\"zone_" \
-    "border\":true,\"round\":100},{\"type\":\"tile\",\"x\":207,\"y\":396,\"w\":190,\"h\":80,\"signal\":\"map\",\"font\":\"michr" \
-    "oma_36\",\"color\":\"#d8faff\",\"bg_color\":\"#05080c\",\"border_w\":1,\"border_color\":\"#00cfe8\",\"radius\":4,\"acc" \
-    "ent\":\"none\",\"title_font\":\"14\",\"unit_font\":\"14\",\"title_color\":\"#4fb3c4\",\"unit_color\":\"#4fb3c4\",\"zone_" \
-    "color\":true,\"zone_border\":true},{\"type\":\"tile\",\"x\":404,\"y\":396,\"w\":190,\"h\":80,\"signal\":\"fuel_press\"," \
-    "\"font\":\"michroma_36\",\"color\":\"#d8faff\",\"bg_color\":\"#05080c\",\"border_w\":1,\"border_color\":\"#00cfe8\",\"r" \
-    "adius\":4,\"accent\":\"none\",\"title_font\":\"14\",\"unit_font\":\"14\",\"title_color\":\"#4fb3c4\",\"unit_color\":\"#4" \
-    "fb3c4\",\"zone_color\":true,\"zone_border\":true,\"unit\":\"bar\",\"div\":100,\"decimals\":1},{\"type\":\"tile\",\"x\":" \
-    "601,\"y\":396,\"w\":190,\"h\":80,\"signal\":\"coolant\",\"font\":\"michroma_36\",\"color\":\"#d8faff\",\"bg_color\":\"#05" \
-    "080c\",\"border_w\":1,\"border_color\":\"#00cfe8\",\"radius\":4,\"accent\":\"none\",\"title_font\":\"14\",\"unit_font\"" \
-    ":\"14\",\"title_color\":\"#4fb3c4\",\"unit_color\":\"#4fb3c4\",\"zone_color\":true,\"zone_border\":true}]},{\"bg_co" \
-    "lor\":\"#000000\",\"widgets\":[{\"type\":\"bar\",\"x\":10,\"y\":8,\"w\":780,\"h\":72,\"signal\":\"rpm\",\"color\":\"#35d07f\"" \
-    ",\"bg_color\":\"#0a1118\",\"border_w\":2,\"border_color\":\"#00cfe8\",\"radius\":6,\"bg_opa\":255,\"zone_color\":tru" \
-    "e,\"mark_step\":1000,\"mark_div\":1000,\"mark_font\":\"jura_24\",\"mark_color\":\"#4fb3c4\",\"mark_gap\":8},{\"type" \
-    "\":\"value\",\"x\":200,\"y\":166,\"w\":400,\"signal\":\"speed\",\"font\":\"seg7_120\",\"color\":\"#d8faff\"},{\"type\":\"tex" \
-    "t\",\"x\":358,\"y\":278,\"text\":\"km/h\",\"font\":\"jura_36\",\"color\":\"#4fb3c4\"},{\"type\":\"tile\",\"x\":600,\"y\":173," \
-    "\"w\":190,\"h\":93,\"signal\":\"coolant\",\"font\":\"michroma_36\",\"color\":\"#d8faff\",\"bg_color\":\"#05080c\",\"borde" \
-    "r_w\":1,\"border_color\":\"#00cfe8\",\"radius\":4,\"accent\":\"none\",\"title_font\":\"jura_24\",\"unit_font\":\"jura_" \
-    "24\",\"title_color\":\"#4fb3c4\",\"unit_color\":\"#4fb3c4\",\"zone_color\":true,\"zone_border\":true},{\"type\":\"ti" \
-    "le\",\"x\":600,\"y\":276,\"w\":190,\"h\":93,\"signal\":\"fuel_level\",\"font\":\"michroma_36\",\"color\":\"#d8faff\",\"bg_" \
-    "color\":\"#05080c\",\"border_w\":1,\"border_color\":\"#00cfe8\",\"radius\":4,\"accent\":\"none\",\"title_font\":\"jura" \
-    "_24\",\"unit_font\":\"jura_24\",\"title_color\":\"#4fb3c4\",\"unit_color\":\"#4fb3c4\",\"zone_color\":true,\"zone_bo" \
-    "rder\":true},{\"type\":\"tile\",\"x\":600,\"y\":379,\"w\":190,\"h\":93,\"signal\":\"vbat\",\"font\":\"michroma_36\",\"colo" \
-    "r\":\"#d8faff\",\"bg_color\":\"#05080c\",\"border_w\":1,\"border_color\":\"#00cfe8\",\"radius\":4,\"accent\":\"none\",\"" \
-    "title_font\":\"jura_24\",\"unit_font\":\"jura_24\",\"title_color\":\"#4fb3c4\",\"unit_color\":\"#4fb3c4\",\"zone_col" \
-    "or\":true,\"zone_border\":true},{\"type\":\"tile\",\"x\":200,\"y\":379,\"w\":190,\"h\":93,\"signal\":\"oil_press\",\"fon" \
-    "t\":\"michroma_36\",\"color\":\"#d8faff\",\"bg_color\":\"#05080c\",\"border_w\":1,\"border_color\":\"#00cfe8\",\"radiu" \
-    "s\":4,\"accent\":\"none\",\"title_font\":\"jura_24\",\"unit_font\":\"jura_24\",\"title_color\":\"#4fb3c4\",\"unit_colo" \
-    "r\":\"#4fb3c4\",\"zone_color\":true,\"zone_border\":true,\"unit\":\"bar\",\"div\":100,\"decimals\":1},{\"type\":\"tile" \
-    "\",\"x\":400,\"y\":379,\"w\":190,\"h\":93,\"signal\":\"oil_temp\",\"font\":\"michroma_36\",\"color\":\"#d8faff\",\"bg_colo" \
-    "r\":\"#05080c\",\"border_w\":1,\"border_color\":\"#00cfe8\",\"radius\":4,\"accent\":\"none\",\"title_font\":\"jura_24\"" \
-    ",\"unit_font\":\"jura_24\",\"title_color\":\"#4fb3c4\",\"unit_color\":\"#4fb3c4\",\"zone_color\":true,\"zone_border" \
-    "\":true}]},{\"bg_color\":\"#000000\",\"widgets\":[{\"type\":\"pdm\",\"x\":4,\"y\":4,\"w\":194,\"h\":112,\"channel\":1,\"fo" \
-    "nt\":\"orbitron_36\",\"color\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1,\"border_color\":\"#2b323b\",\"radi" \
-    "us\":10,\"name_font\":\"20\",\"name_color\":\"#8b97a6\",\"on_color\":\"#3ddc84\",\"off_color\":\"#4a545f\",\"err_color" \
-    "\":\"#ff2a2a\"},{\"type\":\"pdm\",\"x\":203,\"y\":4,\"w\":194,\"h\":112,\"channel\":2,\"font\":\"orbitron_36\",\"color\":\"#" \
-    "f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1,\"border_color\":\"#2b323b\",\"radius\":10,\"name_font\":\"20\",\"nam" \
-    "e_color\":\"#8b97a6\",\"on_color\":\"#3ddc84\",\"off_color\":\"#4a545f\",\"err_color\":\"#ff2a2a\"},{\"type\":\"pdm\",\"" \
-    "x\":402,\"y\":4,\"w\":194,\"h\":112,\"channel\":3,\"font\":\"orbitron_36\",\"color\":\"#f4f6f8\",\"bg_color\":\"#15191e\"" \
-    ",\"border_w\":1,\"border_color\":\"#2b323b\",\"radius\":10,\"name_font\":\"20\",\"name_color\":\"#8b97a6\",\"on_color" \
-    "\":\"#3ddc84\",\"off_color\":\"#4a545f\",\"err_color\":\"#ff2a2a\"},{\"type\":\"pdm\",\"x\":601,\"y\":4,\"w\":194,\"h\":112" \
-    ",\"channel\":4,\"font\":\"orbitron_36\",\"color\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1,\"border_color\"" \
-    ":\"#2b323b\",\"radius\":10,\"name_font\":\"20\",\"name_color\":\"#8b97a6\",\"on_color\":\"#3ddc84\",\"off_color\":\"#4a" \
-    "545f\",\"err_color\":\"#ff2a2a\"},{\"type\":\"pdm\",\"x\":4,\"y\":121,\"w\":194,\"h\":112,\"channel\":5,\"font\":\"orbitro" \
-    "n_36\",\"color\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1,\"border_color\":\"#2b323b\",\"radius\":10,\"name" \
-    "_font\":\"20\",\"name_color\":\"#8b97a6\",\"on_color\":\"#3ddc84\",\"off_color\":\"#4a545f\",\"err_color\":\"#ff2a2a\"}" \
-    ",{\"type\":\"pdm\",\"x\":203,\"y\":121,\"w\":194,\"h\":112,\"channel\":6,\"font\":\"orbitron_36\",\"color\":\"#f4f6f8\",\"b" \
-    "g_color\":\"#15191e\",\"border_w\":1,\"border_color\":\"#2b323b\",\"radius\":10,\"name_font\":\"20\",\"name_color\":\"" \
-    "#8b97a6\",\"on_color\":\"#3ddc84\",\"off_color\":\"#4a545f\",\"err_color\":\"#ff2a2a\"},{\"type\":\"pdm\",\"x\":402,\"y\"" \
-    ":121,\"w\":194,\"h\":112,\"channel\":7,\"font\":\"orbitron_36\",\"color\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"border" \
-    "_w\":1,\"border_color\":\"#2b323b\",\"radius\":10,\"name_font\":\"20\",\"name_color\":\"#8b97a6\",\"on_color\":\"#3ddc" \
-    "84\",\"off_color\":\"#4a545f\",\"err_color\":\"#ff2a2a\"},{\"type\":\"pdm\",\"x\":601,\"y\":121,\"w\":194,\"h\":112,\"chan" \
-    "nel\":8,\"font\":\"orbitron_36\",\"color\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1,\"border_color\":\"#2b3" \
-    "23b\",\"radius\":10,\"name_font\":\"20\",\"name_color\":\"#8b97a6\",\"on_color\":\"#3ddc84\",\"off_color\":\"#4a545f\"," \
-    "\"err_color\":\"#ff2a2a\"},{\"type\":\"pdm\",\"x\":4,\"y\":238,\"w\":194,\"h\":112,\"channel\":9,\"font\":\"orbitron_36\"," \
-    "\"color\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1,\"border_color\":\"#2b323b\",\"radius\":10,\"name_font\"" \
-    ":\"20\",\"name_color\":\"#8b97a6\",\"on_color\":\"#3ddc84\",\"off_color\":\"#4a545f\",\"err_color\":\"#ff2a2a\"},{\"typ" \
-    "e\":\"pdm\",\"x\":203,\"y\":238,\"w\":194,\"h\":112,\"channel\":10,\"font\":\"orbitron_36\",\"color\":\"#f4f6f8\",\"bg_col" \
-    "or\":\"#15191e\",\"border_w\":1,\"border_color\":\"#2b323b\",\"radius\":10,\"name_font\":\"20\",\"name_color\":\"#8b97" \
-    "a6\",\"on_color\":\"#3ddc84\",\"off_color\":\"#4a545f\",\"err_color\":\"#ff2a2a\"},{\"type\":\"pdm\",\"x\":402,\"y\":238," \
-    "\"w\":194,\"h\":112,\"channel\":11,\"font\":\"orbitron_36\",\"color\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":" \
-    "1,\"border_color\":\"#2b323b\",\"radius\":10,\"name_font\":\"20\",\"name_color\":\"#8b97a6\",\"on_color\":\"#3ddc84\"," \
-    "\"off_color\":\"#4a545f\",\"err_color\":\"#ff2a2a\"},{\"type\":\"pdm\",\"x\":601,\"y\":238,\"w\":194,\"h\":112,\"channel\"" \
-    ":12,\"font\":\"orbitron_36\",\"color\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1,\"border_color\":\"#2b323b" \
-    "\",\"radius\":10,\"name_font\":\"20\",\"name_color\":\"#8b97a6\",\"on_color\":\"#3ddc84\",\"off_color\":\"#4a545f\",\"er" \
-    "r_color\":\"#ff2a2a\"},{\"type\":\"pdm\",\"x\":4,\"y\":355,\"w\":194,\"h\":112,\"channel\":13,\"font\":\"orbitron_36\",\"c" \
-    "olor\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1,\"border_color\":\"#2b323b\",\"radius\":10,\"name_font\":\"" \
-    "20\",\"name_color\":\"#8b97a6\",\"on_color\":\"#3ddc84\",\"off_color\":\"#4a545f\",\"err_color\":\"#ff2a2a\"},{\"type\"" \
-    ":\"pdm\",\"x\":203,\"y\":355,\"w\":194,\"h\":112,\"channel\":14,\"font\":\"orbitron_36\",\"color\":\"#f4f6f8\",\"bg_color" \
-    "\":\"#15191e\",\"border_w\":1,\"border_color\":\"#2b323b\",\"radius\":10,\"name_font\":\"20\",\"name_color\":\"#8b97a6" \
-    "\",\"on_color\":\"#3ddc84\",\"off_color\":\"#4a545f\",\"err_color\":\"#ff2a2a\"},{\"type\":\"pdm\",\"x\":402,\"y\":355,\"w" \
-    "\":194,\"h\":112,\"channel\":15,\"font\":\"orbitron_36\",\"color\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1," \
-    "\"border_color\":\"#2b323b\",\"radius\":10,\"name_font\":\"20\",\"name_color\":\"#8b97a6\",\"on_color\":\"#3ddc84\",\"o" \
-    "ff_color\":\"#4a545f\",\"err_color\":\"#ff2a2a\"},{\"type\":\"pdm\",\"x\":601,\"y\":355,\"w\":194,\"h\":112,\"channel\":1" \
-    "6,\"font\":\"orbitron_36\",\"color\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1,\"border_color\":\"#2b323b\"," \
-    "\"radius\":10,\"name_font\":\"20\",\"name_color\":\"#8b97a6\",\"on_color\":\"#3ddc84\",\"off_color\":\"#4a545f\",\"err_" \
-    "color\":\"#ff2a2a\"}]}]}"
+    "\":\"left\",\"accent_w\":5,\"accent_color\":\"#2f9bff\",\"title_color\":\"#8b97a6\",\"unit_color\":\"#8b97a6\",\"zone_" \
+    "color\":true,\"zone_bg\":true},{\"type\":\"tile\",\"x\":4,\"y\":210,\"w\":168,\"h\":82,\"signal\":\"oil_temp\",\"font\":\"" \
+    "orbitron_36\",\"color\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1,\"border_color\":\"#2b323b\",\"radius\":1" \
+    "0,\"accent\":\"left\",\"accent_w\":5,\"accent_color\":\"#2f9bff\",\"title_color\":\"#8b97a6\",\"unit_color\":\"#8b97a" \
+    "6\",\"zone_color\":true,\"zone_bg\":true},{\"type\":\"tile\",\"x\":4,\"y\":298,\"w\":168,\"h\":82,\"signal\":\"oil_press" \
+    "\",\"font\":\"orbitron_36\",\"color\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1,\"border_color\":\"#2b323b\"," \
+    "\"radius\":10,\"accent\":\"left\",\"accent_w\":5,\"accent_color\":\"#ff9f1a\",\"title_color\":\"#8b97a6\",\"unit_colo" \
+    "r\":\"#8b97a6\",\"zone_color\":true,\"zone_bg\":true,\"unit\":\"bar\",\"div\":100,\"decimals\":1},{\"type\":\"tile\",\"x" \
+    "\":4,\"y\":386,\"w\":168,\"h\":82,\"signal\":\"fuel_level\",\"font\":\"orbitron_36\",\"color\":\"#f4f6f8\",\"bg_color\":\"" \
+    "#15191e\",\"border_w\":1,\"border_color\":\"#2b323b\",\"radius\":10,\"accent\":\"left\",\"accent_w\":5,\"accent_colo" \
+    "r\":\"#3ddc84\",\"title_color\":\"#8b97a6\",\"unit_color\":\"#8b97a6\",\"zone_color\":true,\"zone_bg\":true},{\"type" \
+    "\":\"tile\",\"x\":628,\"y\":34,\"w\":168,\"h\":82,\"signal\":\"boost\",\"font\":\"orbitron_36\",\"color\":\"#f4f6f8\",\"bg_c" \
+    "olor\":\"#15191e\",\"border_w\":1,\"border_color\":\"#2b323b\",\"radius\":10,\"accent\":\"right\",\"accent_w\":5,\"acc" \
+    "ent_color\":\"#ff9f1a\",\"title_color\":\"#8b97a6\",\"unit_color\":\"#8b97a6\",\"zone_color\":true,\"zone_bg\":true" \
+    "},{\"type\":\"tile\",\"x\":628,\"y\":122,\"w\":168,\"h\":82,\"signal\":\"afr\",\"font\":\"orbitron_36\",\"color\":\"#f4f6f8" \
+    "\",\"bg_color\":\"#15191e\",\"border_w\":1,\"border_color\":\"#2b323b\",\"radius\":10,\"accent\":\"right\",\"accent_w\"" \
+    ":5,\"accent_color\":\"#b36bff\",\"title_color\":\"#8b97a6\",\"unit_color\":\"#8b97a6\",\"zone_color\":true,\"zone_b" \
+    "g\":true},{\"type\":\"tile\",\"x\":628,\"y\":210,\"w\":168,\"h\":82,\"signal\":\"iat\",\"font\":\"orbitron_36\",\"color\":\"" \
+    "#f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1,\"border_color\":\"#2b323b\",\"radius\":10,\"accent\":\"right\",\"ac" \
+    "cent_w\":5,\"accent_color\":\"#2f9bff\",\"title_color\":\"#8b97a6\",\"unit_color\":\"#8b97a6\",\"zone_color\":true," \
+    "\"zone_bg\":true},{\"type\":\"tile\",\"x\":628,\"y\":298,\"w\":168,\"h\":82,\"signal\":\"fuel_press\",\"font\":\"orbitron" \
+    "_36\",\"color\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1,\"border_color\":\"#2b323b\",\"radius\":10,\"accen" \
+    "t\":\"right\",\"accent_w\":5,\"accent_color\":\"#ff9f1a\",\"title_color\":\"#8b97a6\",\"unit_color\":\"#8b97a6\",\"zon" \
+    "e_color\":true,\"zone_bg\":true,\"unit\":\"bar\",\"div\":100,\"decimals\":1},{\"type\":\"tile\",\"x\":628,\"y\":386,\"w\"" \
+    ":168,\"h\":82,\"signal\":\"vbat\",\"font\":\"orbitron_36\",\"color\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1" \
+    ",\"border_color\":\"#2b323b\",\"radius\":10,\"accent\":\"right\",\"accent_w\":5,\"accent_color\":\"#3ddc84\",\"title_" \
+    "color\":\"#8b97a6\",\"unit_color\":\"#8b97a6\",\"zone_color\":true,\"zone_bg\":true}]},{\"bg_color\":\"#000000\",\"w" \
+    "idgets\":[{\"type\":\"dial\",\"x\":10,\"y\":8,\"w\":380,\"signal\":\"boost\",\"bg_color\":\"#03080c\",\"bezel_color\":\"#0" \
+    "a3a44\",\"tick_color\":\"#aef3ff\",\"minor_color\":\"#4a6f78\",\"label_color\":\"#aef3ff\",\"label_font\":\"jura_24\"" \
+    ",\"needle_image\":\"neon\",\"needle_scale\":256,\"show_hub\":false,\"bezel_w\":10,\"zone_w\":14,\"needle_margin\":" \
+    "60,\"center_value\":true,\"cv_font\":\"michroma_36\",\"cv_color\":\"#d8faff\",\"ct_font\":\"jura_24\",\"ct_color\":\"" \
+    "#4fb3c4\",\"ticks\":26,\"major_every\":5,\"center_text\":\"BOOST\",\"cv_dx\":70,\"cv_dy\":75,\"ct_dx\":70,\"ct_dy\":1" \
+    "18},{\"type\":\"dial\",\"x\":410,\"y\":8,\"w\":380,\"signal\":\"afr\",\"bg_color\":\"#03080c\",\"bezel_color\":\"#0a3a44\"" \
+    ",\"tick_color\":\"#aef3ff\",\"minor_color\":\"#4a6f78\",\"label_color\":\"#aef3ff\",\"label_font\":\"jura_24\",\"need" \
+    "le_image\":\"neon\",\"needle_scale\":256,\"show_hub\":false,\"bezel_w\":10,\"zone_w\":14,\"needle_margin\":60,\"ce" \
+    "nter_value\":true,\"cv_font\":\"michroma_36\",\"cv_color\":\"#d8faff\",\"ct_font\":\"jura_24\",\"ct_color\":\"#4fb3c" \
+    "4\",\"rotation\":135,\"ticks\":21,\"major_every\":2,\"center_text\":\"AFR\",\"cv_dy\":95,\"ct_dy\":138},{\"type\":\"ti" \
+    "le\",\"x\":10,\"y\":396,\"w\":190,\"h\":80,\"signal\":\"rpm\",\"font\":\"michroma_36\",\"color\":\"#d8faff\",\"bg_color\":\"" \
+    "#05080c\",\"border_w\":1,\"border_color\":\"#00cfe8\",\"radius\":4,\"accent\":\"none\",\"title_font\":\"14\",\"unit_fo" \
+    "nt\":\"14\",\"title_color\":\"#4fb3c4\",\"unit_color\":\"#4fb3c4\",\"zone_color\":true,\"zone_border\":true,\"round\"" \
+    ":100},{\"type\":\"tile\",\"x\":207,\"y\":396,\"w\":190,\"h\":80,\"signal\":\"map\",\"font\":\"michroma_36\",\"color\":\"#d8" \
+    "faff\",\"bg_color\":\"#05080c\",\"border_w\":1,\"border_color\":\"#00cfe8\",\"radius\":4,\"accent\":\"none\",\"title_f" \
+    "ont\":\"14\",\"unit_font\":\"14\",\"title_color\":\"#4fb3c4\",\"unit_color\":\"#4fb3c4\",\"zone_color\":true,\"zone_bo" \
+    "rder\":true},{\"type\":\"tile\",\"x\":404,\"y\":396,\"w\":190,\"h\":80,\"signal\":\"fuel_press\",\"font\":\"michroma_36\"" \
+    ",\"color\":\"#d8faff\",\"bg_color\":\"#05080c\",\"border_w\":1,\"border_color\":\"#00cfe8\",\"radius\":4,\"accent\":\"n" \
+    "one\",\"title_font\":\"14\",\"unit_font\":\"14\",\"title_color\":\"#4fb3c4\",\"unit_color\":\"#4fb3c4\",\"zone_color\":" \
+    "true,\"zone_border\":true,\"unit\":\"bar\",\"div\":100,\"decimals\":1},{\"type\":\"tile\",\"x\":601,\"y\":396,\"w\":190," \
+    "\"h\":80,\"signal\":\"coolant\",\"font\":\"michroma_36\",\"color\":\"#d8faff\",\"bg_color\":\"#05080c\",\"border_w\":1,\"" \
+    "border_color\":\"#00cfe8\",\"radius\":4,\"accent\":\"none\",\"title_font\":\"14\",\"unit_font\":\"14\",\"title_color\":" \
+    "\"#4fb3c4\",\"unit_color\":\"#4fb3c4\",\"zone_color\":true,\"zone_border\":true}]},{\"bg_color\":\"#000000\",\"widg" \
+    "ets\":[{\"type\":\"bar\",\"x\":10,\"y\":8,\"w\":780,\"h\":72,\"signal\":\"rpm\",\"color\":\"#35d07f\",\"bg_color\":\"#0a1118" \
+    "\",\"border_w\":2,\"border_color\":\"#00cfe8\",\"radius\":6,\"bg_opa\":255,\"zone_color\":true,\"mark_step\":1000,\"" \
+    "mark_div\":1000,\"mark_font\":\"jura_24\",\"mark_color\":\"#4fb3c4\",\"mark_gap\":8},{\"type\":\"value\",\"x\":200,\"y" \
+    "\":166,\"w\":400,\"signal\":\"speed\",\"font\":\"seg7_120\",\"color\":\"#d8faff\"},{\"type\":\"text\",\"x\":358,\"y\":278,\"" \
+    "text\":\"km/h\",\"font\":\"jura_36\",\"color\":\"#4fb3c4\"},{\"type\":\"tile\",\"x\":600,\"y\":173,\"w\":190,\"h\":93,\"sign" \
+    "al\":\"coolant\",\"font\":\"michroma_36\",\"color\":\"#d8faff\",\"bg_color\":\"#05080c\",\"border_w\":1,\"border_color" \
+    "\":\"#00cfe8\",\"radius\":4,\"accent\":\"none\",\"title_font\":\"jura_24\",\"unit_font\":\"jura_24\",\"title_color\":\"#" \
+    "4fb3c4\",\"unit_color\":\"#4fb3c4\",\"zone_color\":true,\"zone_border\":true},{\"type\":\"tile\",\"x\":600,\"y\":276," \
+    "\"w\":190,\"h\":93,\"signal\":\"fuel_level\",\"font\":\"michroma_36\",\"color\":\"#d8faff\",\"bg_color\":\"#05080c\",\"bo" \
+    "rder_w\":1,\"border_color\":\"#00cfe8\",\"radius\":4,\"accent\":\"none\",\"title_font\":\"jura_24\",\"unit_font\":\"ju" \
+    "ra_24\",\"title_color\":\"#4fb3c4\",\"unit_color\":\"#4fb3c4\",\"zone_color\":true,\"zone_border\":true},{\"type\":" \
+    "\"tile\",\"x\":600,\"y\":379,\"w\":190,\"h\":93,\"signal\":\"vbat\",\"font\":\"michroma_36\",\"color\":\"#d8faff\",\"bg_col" \
+    "or\":\"#05080c\",\"border_w\":1,\"border_color\":\"#00cfe8\",\"radius\":4,\"accent\":\"none\",\"title_font\":\"jura_24" \
+    "\",\"unit_font\":\"jura_24\",\"title_color\":\"#4fb3c4\",\"unit_color\":\"#4fb3c4\",\"zone_color\":true,\"zone_borde" \
+    "r\":true},{\"type\":\"tile\",\"x\":200,\"y\":379,\"w\":190,\"h\":93,\"signal\":\"oil_press\",\"font\":\"michroma_36\",\"co" \
+    "lor\":\"#d8faff\",\"bg_color\":\"#05080c\",\"border_w\":1,\"border_color\":\"#00cfe8\",\"radius\":4,\"accent\":\"none\"" \
+    ",\"title_font\":\"jura_24\",\"unit_font\":\"jura_24\",\"title_color\":\"#4fb3c4\",\"unit_color\":\"#4fb3c4\",\"zone_c" \
+    "olor\":true,\"zone_border\":true,\"unit\":\"bar\",\"div\":100,\"decimals\":1},{\"type\":\"tile\",\"x\":400,\"y\":379,\"w" \
+    "\":190,\"h\":93,\"signal\":\"oil_temp\",\"font\":\"michroma_36\",\"color\":\"#d8faff\",\"bg_color\":\"#05080c\",\"border" \
+    "_w\":1,\"border_color\":\"#00cfe8\",\"radius\":4,\"accent\":\"none\",\"title_font\":\"jura_24\",\"unit_font\":\"jura_2" \
+    "4\",\"title_color\":\"#4fb3c4\",\"unit_color\":\"#4fb3c4\",\"zone_color\":true,\"zone_border\":true}]},{\"bg_color" \
+    "\":\"#000000\",\"widgets\":[{\"type\":\"tile\",\"x\":4,\"y\":4,\"w\":260,\"h\":234,\"signal\":\"coolant\",\"font\":\"russo_6" \
+    "4\",\"color\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1,\"border_color\":\"#2b323b\",\"radius\":10,\"accent\"" \
+    ":\"left\",\"accent_w\":5,\"accent_color\":\"#2f9bff\",\"title_color\":\"#8b97a6\",\"unit_color\":\"#8b97a6\",\"zone_c" \
+    "olor\":true,\"zone_bg\":true,\"pick\":1,\"value_dy\":62,\"title_font\":\"26\",\"unit_font\":\"26\"},{\"type\":\"tile\"," \
+    "\"x\":270,\"y\":4,\"w\":260,\"h\":234,\"signal\":\"oil_temp\",\"font\":\"russo_64\",\"color\":\"#f4f6f8\",\"bg_color\":\"#1" \
+    "5191e\",\"border_w\":1,\"border_color\":\"#2b323b\",\"radius\":10,\"accent\":\"left\",\"accent_w\":5,\"accent_color\"" \
+    ":\"#2f9bff\",\"title_color\":\"#8b97a6\",\"unit_color\":\"#8b97a6\",\"zone_color\":true,\"zone_bg\":true,\"pick\":2," \
+    "\"value_dy\":62,\"title_font\":\"26\",\"unit_font\":\"26\"},{\"type\":\"tile\",\"x\":536,\"y\":4,\"w\":260,\"h\":234,\"sign" \
+    "al\":\"oil_press\",\"font\":\"russo_64\",\"color\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1,\"border_color\"" \
+    ":\"#2b323b\",\"radius\":10,\"accent\":\"left\",\"accent_w\":5,\"accent_color\":\"#ff9f1a\",\"title_color\":\"#8b97a6\"" \
+    ",\"unit_color\":\"#8b97a6\",\"zone_color\":true,\"zone_bg\":true,\"pick\":3,\"value_dy\":62,\"title_font\":\"26\",\"u" \
+    "nit_font\":\"26\"},{\"type\":\"tile\",\"x\":4,\"y\":242,\"w\":260,\"h\":234,\"signal\":\"afr\",\"font\":\"russo_64\",\"color" \
+    "\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1,\"border_color\":\"#2b323b\",\"radius\":10,\"accent\":\"left\",\"" \
+    "accent_w\":5,\"accent_color\":\"#b36bff\",\"title_color\":\"#8b97a6\",\"unit_color\":\"#8b97a6\",\"zone_color\":tru" \
+    "e,\"zone_bg\":true,\"pick\":4,\"value_dy\":62,\"title_font\":\"26\",\"unit_font\":\"26\"},{\"type\":\"tile\",\"x\":270,\"" \
+    "y\":242,\"w\":260,\"h\":234,\"signal\":\"boost\",\"font\":\"russo_64\",\"color\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"bo" \
+    "rder_w\":1,\"border_color\":\"#2b323b\",\"radius\":10,\"accent\":\"left\",\"accent_w\":5,\"accent_color\":\"#ff9f1a\"" \
+    ",\"title_color\":\"#8b97a6\",\"unit_color\":\"#8b97a6\",\"zone_color\":true,\"zone_bg\":true,\"pick\":5,\"value_dy\"" \
+    ":62,\"title_font\":\"26\",\"unit_font\":\"26\"},{\"type\":\"tile\",\"x\":536,\"y\":242,\"w\":260,\"h\":234,\"signal\":\"vba" \
+    "t\",\"font\":\"russo_64\",\"color\":\"#f4f6f8\",\"bg_color\":\"#15191e\",\"border_w\":1,\"border_color\":\"#2b323b\",\"r" \
+    "adius\":10,\"accent\":\"left\",\"accent_w\":5,\"accent_color\":\"#3ddc84\",\"title_color\":\"#8b97a6\",\"unit_color\"" \
+    ":\"#8b97a6\",\"zone_color\":true,\"zone_bg\":true,\"pick\":6,\"value_dy\":62,\"title_font\":\"26\",\"unit_font\":\"26" \
+    "\"}]}]}"

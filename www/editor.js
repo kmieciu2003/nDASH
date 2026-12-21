@@ -845,7 +845,7 @@ $('panel').addEventListener('click', (e) => {
     if (doc.screens.length >= 8) return toast(t('ed_max_screens'), false);
     doc.screens.splice(cur + 1, 0, JSON.parse(JSON.stringify(screen()))); cur++; sel = -1; changed(); renderScreenTabs();
   } else if (act === 'sigAdd') {
-    if ((doc.signals || []).length >= 16) return toast(t('ed_max_signals'), false);
+    if ((doc.signals || []).length >= 32) return toast(t('ed_max_signals'), false);
     let n = 1; while (signalDef('signal' + n)) n++;
     (doc.signals = doc.signals || []).push({ name: 'signal' + n, title: 'Signal ' + n, unit: '', min: 0, max: 100, decimals: 0 });
     changed();
