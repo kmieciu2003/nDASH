@@ -51,11 +51,12 @@ Home, Screens (the editor with a preview), Media, CAN, PDM, Logs, Bench.
 
 ## Hardware
 
-Four boards are supported (`NDASH_BOARD`):
+Five boards are supported (`NDASH_BOARD`):
 
 | Board | `NDASH_BOARD` | Notes |
 |---|---|---|
 | Waveshare ESP32-S3-Touch-LCD-7 | `WAVESHARE_S3_LCD7` | main test board; IO expander CH422G |
+| Waveshare ESP32-S3-Touch-LCD-4.3 | `WAVESHARE_S3_LCD43` | pins of the 7", 16 MHz panel clock; build with `NDASH_CONSOLE=uart`. Screen and touch checked on hardware, CAN and SD not yet |
 | Waveshare ESP32-S3-Touch-LCD-5 (800×480) | `WAVESHARE_S3_LCD5` | CH422G |
 | JC8048W550C 5" | `JC8048W550C` | not tested on hardware; SD pins not checked against the schematic |
 | Sunton ESP32-S3 LCD7 | `Sunton_S3_LCD7` | not tested on hardware; SD pins not checked against the schematic |

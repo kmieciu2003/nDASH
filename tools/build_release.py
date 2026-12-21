@@ -43,6 +43,7 @@ VENDOR_ESPTOOL_EXE = TOOLS_DIR / "vendor" / "esptool.exe"
 # Boards that were tried on real hardware: the default release is built for these only.
 BOARDS = [
     "WAVESHARE_S3_LCD7",
+    "WAVESHARE_S3_LCD43",
     "WAVESHARE_S3_LCD5",
 ]
 
@@ -54,7 +55,7 @@ UNTESTED_BOARDS = [
 
 # Where the log goes. The Waveshare 7" shares GPIO19/20 between CAN and the native USB, so the
 # log of that board is on its UART bridge; the others use the native USB-Serial-JTAG.
-CONSOLE = {"WAVESHARE_S3_LCD7": "uart"}
+CONSOLE = {"WAVESHARE_S3_LCD7": "uart", "WAVESHARE_S3_LCD43": "uart"}
 
 # What a firmware file is called in the package, by its name in the build.
 OTA_APP = "nDash.bin"

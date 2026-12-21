@@ -10,6 +10,7 @@
 //
 //   JC8048W550C        JC8048W550C 5inch C-touch
 //   WAVESHARE_S3_LCD7  Waveshare ESP32-S3-Touch-LCD-7
+//   WAVESHARE_S3_LCD43 Waveshare ESP32-S3-Touch-LCD-4.3 (the pins of the 7")
 //   WAVESHARE_S3_LCD5  Waveshare ESP32-S3-Touch-LCD-5 (800x480)
 //   Sunton_S3_LCD7     Sunton ESP32-S3 LCD7
 
@@ -18,8 +19,8 @@
 #include <esp_lcd_types.h>
 #include <esp_lcd_touch.h>
 
-#if (defined(JC8048W550C) + defined(WAVESHARE_S3_LCD7) + defined(WAVESHARE_S3_LCD5) + defined(Sunton_S3_LCD7)) != 1
-#error "Exactly one board must be selected: idf.py -D NDASH_BOARD=<JC8048W550C|WAVESHARE_S3_LCD7|WAVESHARE_S3_LCD5|Sunton_S3_LCD7> build"
+#if (defined(JC8048W550C) + defined(WAVESHARE_S3_LCD7) + defined(WAVESHARE_S3_LCD43) + defined(WAVESHARE_S3_LCD5) + defined(Sunton_S3_LCD7)) != 1
+#error "Exactly one board must be selected: idf.py -D NDASH_BOARD=<JC8048W550C|WAVESHARE_S3_LCD7|WAVESHARE_S3_LCD43|WAVESHARE_S3_LCD5|Sunton_S3_LCD7> build"
 #endif
 
 #include <esp_lcd_types.h>
@@ -92,7 +93,7 @@
 
 // JC8048W550C end
 
-#elif defined(WAVESHARE_S3_LCD7)
+#elif defined(WAVESHARE_S3_LCD7) || defined(WAVESHARE_S3_LCD43)
 
 #define LND_LCD_PIN_BACKLIGHT   GPIO_NUM_6
 
@@ -130,7 +131,11 @@
 #define LND_LCD_PIN_DATA_B4     GPIO_NUM_10
 
 // timing and polarity
+#if defined(WAVESHARE_S3_LCD43)
+#define LND_LCD_FREQ                16000000U  // the 4.3" panel stays white at 12 MHz
+#else
 #define LND_LCD_FREQ                12000000U
+#endif
 #define LND_LCD_PCLK_ACTIVE_NEG     1
 #define LND_LCD_DE_IDLE_HIGH        1
 #define LND_LCD_PCLK_IDLE_HIGH      1
@@ -157,7 +162,7 @@
 #define LND_TOUCH_FREQ      400000U
 #define LND_TOUCH_ROTATION  0
 
-// WAVESHARE_S3_LCD7 end
+// WAVESHARE_S3_LCD7 / WAVESHARE_S3_LCD43 end
 
 #elif defined(WAVESHARE_S3_LCD5)
 
@@ -304,7 +309,7 @@
 // 1 where GPIO0 is also an RGB data line of the panel (the Waveshare boards: G1). The BOOT button works there, but
 // while the picture is drawn the pin also shows its data: brief false "presses" are possible. Fine for the holds
 // (access point, password reset), not for a short press, so the BOOT button does not step the brightness there.
-#if defined(WAVESHARE_S3_LCD7) || defined(WAVESHARE_S3_LCD5)
+#if defined(WAVESHARE_S3_LCD7) || defined(WAVESHARE_S3_LCD43) || defined(WAVESHARE_S3_LCD5)
 #define LND_BTN_BOOT_SHARED_WITH_LCD 1
 #else
 #define LND_BTN_BOOT_SHARED_WITH_LCD 0
@@ -330,7 +335,7 @@
 #define LND_SD_PIN_SCK  GPIO_NUM_12
 #define LND_SD_PIN_MISO GPIO_NUM_13
 #define LND_SD_FREQ_KHZ 20000
-#if !defined(WAVESHARE_S3_LCD7) && !defined(WAVESHARE_S3_LCD5)
+#if !defined(WAVESHARE_S3_LCD7) && !defined(WAVESHARE_S3_LCD43) && !defined(WAVESHARE_S3_LCD5)
 #define LND_SD_PIN_CS   GPIO_NUM_10
 #endif
 

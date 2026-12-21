@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         # The first two are tried on hardware; the other two only have to build.
-        board: [ WAVESHARE_S3_LCD7, WAVESHARE_S3_LCD5, JC8048W550C, Sunton_S3_LCD7 ]
+        board: [ WAVESHARE_S3_LCD7, WAVESHARE_S3_LCD43, WAVESHARE_S3_LCD5, JC8048W550C, Sunton_S3_LCD7 ]
     runs-on: ubuntu-latest
     container: espressif/idf:v6.0
 

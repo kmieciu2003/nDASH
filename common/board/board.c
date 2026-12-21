@@ -17,7 +17,7 @@
 #include <driver/sdspi_host.h>
 #include <driver/spi_common.h>
 
-#if defined(WAVESHARE_S3_LCD7) || defined(WAVESHARE_S3_LCD5)
+#if defined(WAVESHARE_S3_LCD7) || defined(WAVESHARE_S3_LCD43) || defined(WAVESHARE_S3_LCD5)
 #include "ch422g.h"
 #endif
 
@@ -74,7 +74,7 @@ static esp_err_t touch_init(void)
   return esp_lcd_touch_new_i2c_gt911(tp_io_handle, &tp_cfg, &s_tp);
 }
 
-#if defined(WAVESHARE_S3_LCD7) || defined(WAVESHARE_S3_LCD5)
+#if defined(WAVESHARE_S3_LCD7) || defined(WAVESHARE_S3_LCD43) || defined(WAVESHARE_S3_LCD5)
 static void io_expander_init(void)
 {
   // GPIO4 is the GT911's interrupt line (TP_IRQ, per Waveshare's wiki and board
@@ -91,17 +91,24 @@ static void io_expander_init(void)
 
   ESP_ERROR_CHECK(lnd_ch422g_init(s_i2c_bus));
   ESP_ERROR_CHECK(lnd_ch422g_enable_all_outputs());
-  // Reset touch + LCD and enable the backlight (EXIO2 is a plain on/off switch on
-  // these boards) before panel/touch bring-up.
   // The card is not selected (CS high) until it is mounted.
-  uint8_t io = LND_CH422G_IO_TP_RST | LND_CH422G_IO_LCD_RST | LND_CH422G_IO_LCD_BL | LND_CH422G_IO_SD_CS;
-#if defined(WAVESHARE_S3_LCD7)
+  uint8_t io = LND_CH422G_IO_SD_CS;
+#if defined(WAVESHARE_S3_LCD7) || defined(WAVESHARE_S3_LCD43)
   // GPIO19/20 are shared by the CAN transceiver and the USB: EXIO5 high picks CAN. (On the 5" EXIO5 is the
   // isolated input DI1, the CAN has its own pins.)
   io |= LND_CH422G_IO_CAN_SEL;
 #endif
+  // A real reset pulse for the touch and the LCD: the expander keeps its outputs over
+  // an ESP32 reset, so only driving the lines high would not reset either chip. The
+  // backlight stays off meanwhile. Timing: Waveshare's configuration in ESP32_Display_Panel.
   ESP_ERROR_CHECK(lnd_ch422g_set_io(io, true));
+  ESP_ERROR_CHECK(lnd_ch422g_set_io(LND_CH422G_IO_TP_RST | LND_CH422G_IO_LCD_RST | LND_CH422G_IO_LCD_BL, false));
   vTaskDelay(pdMS_TO_TICKS(100));
+  // The reset ends with INT still low; the backlight (EXIO2, a plain on/off switch) comes on.
+  ESP_ERROR_CHECK(lnd_ch422g_set_io(LND_CH422G_IO_TP_RST | LND_CH422G_IO_LCD_RST | LND_CH422G_IO_LCD_BL, true));
+  vTaskDelay(pdMS_TO_TICKS(200));
+  // The GT911 has latched its address; the line is its output from now on.
+  gpio_reset_pin(GPIO_NUM_4);
 }
 #endif
 
@@ -138,7 +145,7 @@ void lnd_board_init(void)
 
   ESP_ERROR_CHECK(i2c_bus_init());
 
-#if defined(WAVESHARE_S3_LCD7) || defined(WAVESHARE_S3_LCD5)
+#if defined(WAVESHARE_S3_LCD7) || defined(WAVESHARE_S3_LCD43) || defined(WAVESHARE_S3_LCD5)
   io_expander_init();
 #endif
 
@@ -249,7 +256,7 @@ int lnd_board_backlight_get_pct(void)
 static sdmmc_card_t *s_sd_card = NULL;
 static char s_sd_path[16];
 
-#if defined(WAVESHARE_S3_LCD7) || defined(WAVESHARE_S3_LCD5)
+#if defined(WAVESHARE_S3_LCD7) || defined(WAVESHARE_S3_LCD43) || defined(WAVESHARE_S3_LCD5)
 static void sd_select(bool on)
 {
   lnd_ch422g_set_io(LND_CH422G_IO_SD_CS, !on);  // low = selected
@@ -390,7 +397,7 @@ bool lnd_board_pin_reserved(int gpio)
 #ifdef LND_SD_PIN_CS
       LND_SD_PIN_CS,
 #endif
-#if defined(WAVESHARE_S3_LCD7) || defined(WAVESHARE_S3_LCD5)
+#if defined(WAVESHARE_S3_LCD7) || defined(WAVESHARE_S3_LCD43) || defined(WAVESHARE_S3_LCD5)
       4,  // GT911 INT, driven at start-up to pick the I2C address
 #endif
   };

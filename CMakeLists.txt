@@ -22,7 +22,7 @@ set(SUPPORTED_TARGETS esp32s3)
 
 # Target board. There is deliberately no default: the pinout differs per board
 # and flashing a build made for the wrong one drives the wrong GPIOs.
-set(NDASH_SUPPORTED_BOARDS JC8048W550C WAVESHARE_S3_LCD7 WAVESHARE_S3_LCD5 Sunton_S3_LCD7)
+set(NDASH_SUPPORTED_BOARDS JC8048W550C WAVESHARE_S3_LCD7 WAVESHARE_S3_LCD43 WAVESHARE_S3_LCD5 Sunton_S3_LCD7)
 set(NDASH_BOARD "" CACHE STRING "Target board: one of ${NDASH_SUPPORTED_BOARDS}")
 if(NOT NDASH_BOARD IN_LIST NDASH_SUPPORTED_BOARDS)
     string(REPLACE ";" "|" _boards "${NDASH_SUPPORTED_BOARDS}")
