@@ -137,6 +137,7 @@
 #define LND_WWW_BASE_PATH "/www"
 #define LND_MEDIA_PARTITION "media"
 #define LND_MEDIA_BASE_PATH "/media"
+#define LND_MEDIA_CHANGED_NVS_KEY "media_mod"
 #define LND_MEDIA_MAX_FILE 1000000  // bytes in one picture file
 // Password on OTA and the modifying API requests (common/config/auth.c).
 #define LND_AUTH_NVS_KEY "auth_hash"          // SHA-256(salt + password); empty/missing = protection off

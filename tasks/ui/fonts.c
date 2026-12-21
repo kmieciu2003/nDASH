@@ -190,6 +190,18 @@ static const lv_font_t *media_font(const char *name)
   return font;
 }
 
+static bool is_embedded(const char *name)
+{
+  for (size_t i = 0; i < sizeof(s_embedded) / sizeof(s_embedded[0]); i++)
+  {
+    if (strcmp(s_embedded[i].name, name) == 0)
+    {
+      return true;
+    }
+  }
+  return false;
+}
+
 const lv_font_t *lnd_font_get(const char *name)
 {
   if (name == NULL || name[0] == '\0')
@@ -205,7 +217,8 @@ const lv_font_t *lnd_font_get(const char *name)
   }
   // An uploaded file wins over the copy built into the firmware: a font can be replaced or deleted on the web page "Media"
   // (the files of the RD set are flashed there with the firmware).
-  const lv_font_t *uploaded = media_font(name);
+  // As long as nobody changed the files both are the same, and the built-in one needs no search in the slow SPIFFS.
+  const lv_font_t *uploaded = lnd_media_stock() && is_embedded(name) ? NULL : media_font(name);
   if (uploaded != NULL)
   {
     return uploaded;

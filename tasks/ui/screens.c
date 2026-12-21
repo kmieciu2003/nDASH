@@ -690,6 +690,25 @@ static ui_screen_t *build_screen(const lnd_layout_t *layout, int index)
   return u;
 }
 
+void lnd_screens_preload(void)
+{
+  lnd_layout_t *l = malloc(sizeof(*l));
+  if (l == NULL)
+  {
+    return;
+  }
+  lnd_layout_copy(l);
+  for (int i = 0; l->count > 0 && i < l->screens[0].widget_count; i++)
+  {
+    const lnd_widget_t *c = &l->screens[0].widgets[i];
+    if (c->type == LND_WIDGET_DIAL && c->dial.bg_image[0] != '\0')
+    {
+      lnd_media_image_free(lnd_media_image_load(c->dial.bg_image, c->w));  // stays in the cache of images.c
+    }
+  }
+  free(l);
+}
+
 void lnd_screens_select(const lnd_layout_t *layout, int index)
 {
   if (layout->count > 0)

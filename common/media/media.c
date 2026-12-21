@@ -11,11 +11,23 @@
 #include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_spiffs.h"
+#include "nvs.h"
 
 static const char *TAG = "media";
 
+static volatile uint32_t s_generation;
+static volatile bool s_stock = true;
+
 void lnd_media_mount(void)
 {
+  nvs_handle_t h;
+  uint8_t changed = 0;
+  if (nvs_open(LND_CONFIG_NVS_NAMESPACE, NVS_READONLY, &h) == ESP_OK)
+  {
+    nvs_get_u8(h, LND_MEDIA_CHANGED_NVS_KEY, &changed);
+    nvs_close(h);
+  }
+  s_stock = changed == 0;
   esp_vfs_spiffs_conf_t fs = {
       .base_path = LND_MEDIA_BASE_PATH,
       .partition_label = LND_MEDIA_PARTITION,
@@ -48,11 +60,28 @@ bool lnd_media_name_ok(const char *n)
   return true;
 }
 
-static volatile uint32_t s_generation;
-
 void lnd_media_changed(void)
 {
   s_generation++;
+  if (!s_stock)
+  {
+    return;
+  }
+  s_stock = false;
+  nvs_handle_t h;
+  if (nvs_open(LND_CONFIG_NVS_NAMESPACE, NVS_READWRITE, &h) == ESP_OK)
+  {
+    if (nvs_set_u8(h, LND_MEDIA_CHANGED_NVS_KEY, 1) != ESP_OK || nvs_commit(h) != ESP_OK)
+    {
+      ESP_LOGE(TAG, "the change of the files is not remembered");
+    }
+    nvs_close(h);
+  }
+}
+
+bool lnd_media_stock(void)
+{
+  return s_stock;
 }
 
 uint32_t lnd_media_generation(void)

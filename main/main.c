@@ -8,6 +8,7 @@
 #include "logger_task.h"
 #include "media.h"
 #include "pdm.h"
+#include "screens.h"
 #include "settings.h"
 #include "touch_task.h"
 #include "ui_task.h"
@@ -16,9 +17,20 @@
 #include <esp_heap_caps.h>
 #include <esp_log.h>
 #include <esp_ota_ops.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
 #include <nvs_flash.h>
 
 static const char *TAG = "main";
+
+// Reading the files takes as long as everything else at the start, so it goes on core 1 meanwhile.
+static void preload_task(void *arg)
+{
+  lnd_media_mount();
+  lnd_screens_preload();
+  xTaskNotifyGive((TaskHandle_t)arg);
+  vTaskDelete(NULL);
+}
 
 void app_main(void)
 {
@@ -36,11 +48,15 @@ void app_main(void)
   lnd_pdm_init();
   lnd_bench_cmds_init();
   lnd_layout_init();
+  if (xTaskCreatePinnedToCore(preload_task, "preload", 6144, xTaskGetCurrentTaskHandle(), 5, NULL, 1) != pdPASS)
+  {
+    abort();
+  }
   lnd_board_init();
   lnd_display_settings_t display;
   lnd_settings_get_display(&display);
   lnd_board_backlight_set_pct(display.brightness);
-  lnd_media_mount();
+  ulTaskNotifyTake(pdTRUE, portMAX_DELAY);  // preload_task is done
   lnd_ui_task_start();
   lnd_touch_task_start();
   lnd_logger_task_start();  // the card is mounted on request or by the settings

@@ -25,6 +25,9 @@ void *lnd_media_read(const char *name, size_t *size);
 void lnd_media_changed(void);
 uint32_t lnd_media_generation(void);
 
+// The files are still the ones flashed with the firmware: nothing was ever uploaded or deleted (remembered in NVS).
+bool lnd_media_stock(void);
+
 #ifdef __cplusplus
 } /*extern "C"*/
 #endif

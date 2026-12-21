@@ -107,3 +107,9 @@ CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=6
 # acknowledgement every 4 kB. Twice as much, the buffers come from PSRAM.
 CONFIG_LWIP_TCP_SND_BUF_DEFAULT=11520
 CONFIG_LWIP_TCP_WND_DEFAULT=11520
+
+# A quick start: the image is still verified after an update and after a crash, not on every power-on; the PSRAM
+# is not tested on every start either.
+CONFIG_BOOTLOADER_SKIP_VALIDATE_ON_POWER_ON=y
+CONFIG_SPIRAM_MEMTEST=n
+CONFIG_BOOTLOADER_LOG_LEVEL_WARN=y

@@ -24,6 +24,9 @@ void lnd_screens_update(void);
 // toggled, anything else ignores it. LVGL lock held.
 int lnd_screens_tap(int x, int y);
 
+// Reads the pictures of the first screen into RAM ahead of time. Before the UI task starts, any task.
+void lnd_screens_preload(void);
+
 #ifdef __cplusplus
 } /*extern "C"*/
 #endif

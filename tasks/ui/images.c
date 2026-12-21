@@ -125,6 +125,20 @@ static lnd_media_image_t *image_read(const char *name, int fit)
   }
   const uint8_t *px = file + BIN_HEADER_SIZE;
   const uint32_t sw = h->w, sh = h->h, stride = h->stride;
+  // the source column of every output one with 8 bits of fraction, once: a 64-bit division per pixel took most of the time
+  uint32_t *cols = malloc((size_t)fit * sizeof(*cols));
+  if (cols == NULL)
+  {
+    free(out);
+    free(file);
+    free(m);
+    return NULL;
+  }
+  for (int x = 0; x < fit; x++)
+  {
+    const int32_t fx = (int32_t)(((x * 2 + 1) * (int64_t)sw * 256) / (fit * 2)) - 128;
+    cols[x] = fx < 0 ? 0 : (uint32_t)fx;
+  }
   for (int y = 0; y < fit; y++)
   {
     // source position of the pixel centre, 8 bits of fraction
@@ -134,8 +148,7 @@ static lnd_media_image_t *image_read(const char *name, int fit)
     const uint32_t wy = fy & 255;
     for (int x = 0; x < fit; x++)
     {
-      int32_t fx = (int32_t)(((x * 2 + 1) * (int64_t)sw * 256) / (fit * 2)) - 128;
-      if (fx < 0) fx = 0;
+      const uint32_t fx = cols[x];
       uint32_t x0 = fx >> 8, x1 = x0 + 1 < sw ? x0 + 1 : x0;
       const uint32_t wx = fx & 255;
       if (rgb565)
@@ -149,6 +162,7 @@ static lnd_media_image_t *image_read(const char *name, int fit)
       }
     }
   }
+  free(cols);
   free(file);
   m->buf = out;
   m->dsc.header.magic = LV_IMAGE_HEADER_MAGIC;
