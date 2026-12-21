@@ -919,6 +919,7 @@ static esp_err_t media_upload_handler(httpd_req_t *req)
     remove(tmp_path);
     return send_text_err(req, "500 Internal Server Error", "Rename failed");
   }
+  lnd_media_changed();
   ESP_LOGW(TAG, "media: %s, %u bytes", name, (unsigned)len);
   lnd_layout_touch();  // the screen picks up the new picture
   return send_json(req, JSON_OK);
@@ -941,6 +942,7 @@ static esp_err_t media_delete_handler(httpd_req_t *req)
   {
     return httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, "Not found");
   }
+  lnd_media_changed();
   lnd_layout_touch();
   return send_json(req, JSON_OK);
 }

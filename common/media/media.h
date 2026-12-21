@@ -1,4 +1,5 @@
 #pragma once
+#include <stdint.h>
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -18,6 +19,11 @@ bool lnd_media_name_ok(const char *name);
 
 // Reads a whole file to a PSRAM buffer (free() it). NULL: no such file, a bad name or no memory.
 void *lnd_media_read(const char *name, size_t *size);
+
+// Counts the changes of the files (upload, delete): what was read earlier and kept in RAM is stale
+// once the number differs. lnd_media_changed() is called by whoever changed a file.
+void lnd_media_changed(void);
+uint32_t lnd_media_generation(void);
 
 #ifdef __cplusplus
 } /*extern "C"*/

@@ -3,6 +3,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 #include "conf.h"
 #include "esp_heap_caps.h"
@@ -45,6 +48,18 @@ bool lnd_media_name_ok(const char *n)
   return true;
 }
 
+static volatile uint32_t s_generation;
+
+void lnd_media_changed(void)
+{
+  s_generation++;
+}
+
+uint32_t lnd_media_generation(void)
+{
+  return s_generation;
+}
+
 void *lnd_media_read(const char *name, size_t *size)
 {
   if (!lnd_media_name_ok(name))
@@ -53,21 +68,21 @@ void *lnd_media_read(const char *name, size_t *size)
   }
   char path[sizeof(LND_MEDIA_BASE_PATH) + 40];
   snprintf(path, sizeof(path), LND_MEDIA_BASE_PATH "/%s", name);
-  FILE *f = fopen(path, "rb");
-  if (f == NULL)
+  // read(), not fread(): stdio would split the file into tiny reads, each a slow SPIFFS lookup
+  const int fd = open(path, O_RDONLY);
+  if (fd < 0)
   {
     return NULL;
   }
-  fseek(f, 0, SEEK_END);
-  const long len = ftell(f);
-  fseek(f, 0, SEEK_SET);
+  struct stat st;
+  const long len = fstat(fd, &st) == 0 ? (long)st.st_size : 0;
   void *buf = len > 0 ? heap_caps_malloc((size_t)len, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) : NULL;
-  if (buf != NULL && fread(buf, 1, (size_t)len, f) != (size_t)len)
+  if (buf != NULL && read(fd, buf, (size_t)len) != (ssize_t)len)
   {
     free(buf);
     buf = NULL;
   }
-  fclose(f);
+  close(fd);
   if (buf != NULL && size != NULL)
   {
     *size = (size_t)len;

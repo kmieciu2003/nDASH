@@ -56,7 +56,7 @@ static const struct {
 // ---------------------------------------------------------------------------
 // Fonts uploaded to the media partition
 // ---------------------------------------------------------------------------
-#define MEDIA_FONTS_MAX 8
+#define MEDIA_FONTS_MAX 12
 
 typedef struct {
   char name[32];
@@ -67,8 +67,11 @@ typedef struct {
 
 static media_font_t s_media[MEDIA_FONTS_MAX];
 static uint32_t s_gen;
+static uint32_t s_shown_gen;  // the build that is on the screen
+static uint32_t s_media_gen;  // lnd_media_generation() the loaded fonts and the misses belong to
+static bool s_stale;          // the files changed: the fonts the new screen does not use go away
 
-// Names that have no file in the media partition (checked once per screen build, a failed fopen is slow).
+// Names that have no file in the media partition (kept until the files change, a failed open is slow).
 #define MISSES_MAX 24
 static char s_miss[MISSES_MAX][32];
 static int s_miss_n;
@@ -97,11 +100,23 @@ static void media_free(media_font_t *m)
 void lnd_fonts_begin(void)
 {
   s_gen++;
-  s_miss_n = 0;
+  const uint32_t files = lnd_media_generation();
+  if (files != s_media_gen)
+  {
+    s_media_gen = files;
+    s_miss_n = 0;
+    s_stale = true;
+  }
 }
 
 void lnd_fonts_sweep(void)
 {
+  s_shown_gen = s_gen;
+  if (!s_stale)
+  {
+    return;  // the fonts of the other screens stay: loading them again on every switch is what makes it slow
+  }
+  s_stale = false;
   for (int i = 0; i < MEDIA_FONTS_MAX; i++)
   {
     if (s_media[i].font != NULL && s_media[i].gen != s_gen)
@@ -138,6 +153,15 @@ static const lv_font_t *media_font(const char *name)
     if (strcmp(s_miss[i], file) == 0)
     {
       return NULL;
+    }
+  }
+  for (int i = 0; i < MEDIA_FONTS_MAX && free_slot == NULL; i++)
+  {
+    media_font_t *m = &s_media[i];
+    if (m->gen != s_gen && m->gen != s_shown_gen)  // neither the screen being built nor the shown one uses it
+    {
+      media_free(m);
+      free_slot = m;
     }
   }
   if (free_slot == NULL)

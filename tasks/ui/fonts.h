@@ -17,8 +17,9 @@ extern "C" {
 // first time they are asked for and then kept. LVGL lock held.
 const lv_font_t *lnd_font_get(const char *name);
 
-// The uploaded fonts live in RAM only while a screen uses them. Call lnd_fonts_begin() before a screen is
-// built and lnd_fonts_sweep() after the old one is deleted: the fonts the new screen did not ask for are freed.
+// The uploaded fonts stay in RAM once loaded, so that switching screens does not read them again. Call
+// lnd_fonts_begin() before a screen is built and lnd_fonts_sweep() after the old one is deleted: when the files
+// of the media partition have changed, the fonts the new screen did not ask for are freed.
 void lnd_fonts_begin(void);
 void lnd_fonts_sweep(void);
 

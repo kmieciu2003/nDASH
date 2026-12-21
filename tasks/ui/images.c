@@ -6,6 +6,7 @@
 #include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "media.h"
+#include "src/misc/cache/instance/lv_image_cache.h"
 
 // LVGL .bin files: a 12-byte header (lv_image_header_t) and then the pixels. They are used in
 // place, from flash, through an image descriptor built once.
@@ -80,7 +81,7 @@ static uint16_t lerp565(uint16_t a, uint16_t b, uint16_t c, uint16_t d, uint32_t
   return (uint16_t)out;
 }
 
-lnd_media_image_t *lnd_media_image_load(const char *name, int fit)
+static lnd_media_image_t *image_read(const char *name, int fit)
 {
   size_t size = 0;
   uint8_t *file = lnd_media_read(name, &size);
@@ -160,11 +161,85 @@ lnd_media_image_t *lnd_media_image_load(const char *name, int fit)
   return m;
 }
 
+static void image_delete(lnd_media_image_t *m)
+{
+  lv_image_cache_drop(&m->dsc);  // LVGL's cache is keyed by the address: a new picture may get the old one
+  free(m->buf);
+  free(m);
+}
+
+// The scaled pictures stay in PSRAM after their screen is gone: reading and scaling one takes most of a screen switch.
+#define KEEP_MAX 4
+#define KEEP_MIN_FREE (1024 * 1024)  // less PSRAM than this left: the unused ones are freed
+
+typedef struct {
+  char name[32];
+  int fit;
+  uint32_t files;  // lnd_media_generation() it was read at
+  int users;
+  lnd_media_image_t *img;
+} kept_t;
+
+static kept_t s_kept[KEEP_MAX];
+
+lnd_media_image_t *lnd_media_image_load(const char *name, int fit)
+{
+  const uint32_t files = lnd_media_generation();
+  const bool tight = heap_caps_get_free_size(MALLOC_CAP_SPIRAM) < KEEP_MIN_FREE;
+  kept_t *slot = NULL, *unused = NULL;
+  for (int i = 0; i < KEEP_MAX; i++)
+  {
+    kept_t *k = &s_kept[i];
+    if (k->img != NULL && k->files == files && k->fit == fit && strcmp(k->name, name) == 0)
+    {
+      k->users++;
+      return k->img;
+    }
+    if (k->img != NULL && k->users == 0 && (tight || k->files != files))
+    {
+      image_delete(k->img);
+      k->img = NULL;
+    }
+    if (k->img == NULL)
+    {
+      slot = k;
+    }
+    else if (k->users == 0)
+    {
+      unused = k;
+    }
+  }
+  if (slot == NULL && unused != NULL)
+  {
+    image_delete(unused->img);
+    unused->img = NULL;
+    slot = unused;
+  }
+  lnd_media_image_t *m = image_read(name, fit);
+  if (m != NULL && slot != NULL)
+  {
+    strlcpy(slot->name, name, sizeof(slot->name));
+    slot->fit = fit;
+    slot->files = files;
+    slot->users = 1;
+    slot->img = m;
+  }
+  return m;  // no slot: it is freed with its screen
+}
+
 void lnd_media_image_free(lnd_media_image_t *m)
 {
-  if (m != NULL)
+  if (m == NULL)
   {
-    free(m->buf);
-    free(m);
+    return;
   }
+  for (int i = 0; i < KEEP_MAX; i++)
+  {
+    if (s_kept[i].img == m)
+    {
+      s_kept[i].users--;
+      return;
+    }
+  }
+  image_delete(m);
 }

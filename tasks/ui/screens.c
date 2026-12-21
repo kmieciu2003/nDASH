@@ -2,7 +2,6 @@
 #include "board.h"
 #include "fonts.h"
 #include "images.h"
-#include "src/misc/cache/instance/lv_image_cache.h"
 #include "pdm.h"
 #include "settings.h"
 #include "signals.h"
@@ -602,18 +601,12 @@ static void destroy_screen(ui_screen_t *u)
   {
     lv_obj_delete(u->scr);
   }
-  bool had_media = false;
   for (int i = 0; i < u->w_count; i++)
   {
     for (int k = 0; k < 2; k++)
     {
-      had_media |= u->w[i].media[k] != NULL;
       lnd_media_image_free(u->w[i].media[k]);
     }
-  }
-  if (had_media)
-  {
-    lv_image_cache_drop(NULL);  // the cache is keyed by the address: a new picture may get the old one
   }
   free(u);
 }
