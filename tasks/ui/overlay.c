@@ -112,6 +112,10 @@ void lnd_overlay_update(void)
 
   if (info.state != last_state)
   {
+    if (last_state == LND_AP_STARTING && info.state == LND_AP_OFF)
+    {
+      lnd_ui_toast("Wi-Fi did not start");
+    }
     last_state = info.state;
     if (info.state == LND_AP_STARTING)
     {

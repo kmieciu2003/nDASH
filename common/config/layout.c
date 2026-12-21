@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "cJSON.h"
+#include "esp_attr.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
@@ -12,7 +13,8 @@
 
 static const char *TAG = "layout";
 
-static lnd_layout_t s_layout;
+// 77 KB: in PSRAM, the internal RAM is needed to start the Wi-Fi.
+static EXT_RAM_BSS_ATTR lnd_layout_t s_layout;
 static uint32_t s_generation;
 static SemaphoreHandle_t s_mutex;
 

@@ -2096,13 +2096,21 @@ static void ap_event_handler(void *arg, esp_event_base_t base, int32_t id, void 
   portEXIT_CRITICAL(&s_ap_lock);
 }
 
-static void start_access_point(void)
+static bool start_access_point(void)
 {
   lnd_wifi_settings_t w;
   lnd_settings_get_wifi(&w);
 
   wifi_init_config_t init = WIFI_INIT_CONFIG_DEFAULT();
-  ESP_ERROR_CHECK(esp_wifi_init(&init));
+  const esp_err_t err = esp_wifi_init(&init);
+  if (err != ESP_OK)
+  {
+    // Not a reason to restart a dash that somebody may be driving with.
+    ESP_LOGE(TAG, "Wi-Fi did not start: %s (internal heap free %u)", esp_err_to_name(err),
+             (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
+    ap_set_state(LND_AP_OFF, NULL, NULL);
+    return false;
+  }
 
   wifi_config_t wc = {0};
   if (w.ssid[0])
@@ -2136,6 +2144,7 @@ static void start_access_point(void)
 
   // Only now are the network and the site ready - the screen shows the connection data.
   ap_set_state(LND_AP_UP, (const char *)wc.ap.ssid, wc.ap.authmode == WIFI_AUTH_OPEN ? "" : (const char *)wc.ap.password);
+  return true;
 }
 
 static void webcfg_task(void *arg)
@@ -2162,7 +2171,7 @@ static void webcfg_task(void *arg)
     if (atomic_exchange(&s_start_requested, false) && !atomic_load(&s_running))
     {
       atomic_store(&s_running, true);
-      start_access_point();
+      atomic_store(&s_running, start_access_point());
     }
   }
 }

@@ -94,6 +94,7 @@ CONFIG_FATFS_SECTOR_512=y
 #  - ordinary malloc() above 512 bytes goes to PSRAM (stacks and DMA buffers stay internal);
 #  - the buffers of Wi-Fi and lwIP are taken from PSRAM first; fewer static Wi-Fi receive buffers.
 CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=512
+CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y
 CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
 CONFIG_ESP_WIFI_IRAM_OPT=n
 CONFIG_ESP_WIFI_RX_IRAM_OPT=n
