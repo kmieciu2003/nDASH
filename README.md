@@ -219,6 +219,35 @@ MegaLogViewer). Start: manually, at power-on, or while a signal is above/below a
 Writing stops on a card error and when less than 4 MB is left. The board has no battery clock, so the Logs page
 sends the browser time when it opens. SPI pins: MOSI 11, SCK 12, MISO 13, CS GPIO10 or CH422G EXIO4 (Waveshare).
 
+## Golf Mk5 R32 over the OBD socket (test build)
+
+A build for testing the dash on real data before the rusEFI ECU is in: it asks the factory modules of a
+Golf Mk5 R32 (2008, PQ35) the way VCDS reads measuring blocks, over VW TP 2.0 + KWP2000 (`common/vag/`).
+
+```sh
+idf.py -D NDASH_BOARD=WAVESHARE_S3_LCD43 -D NDASH_SOURCE=R32 build flash
+```
+
+| Signal | Module | Group [field] |
+|---|---|---|
+| `rpm`, `coolant` | engine `0x01` | 1 [0], 1 [1] |
+| `speed` (real, not the speedometer's) | engine | 5 [2] |
+| `vbat`, `iat` | engine | 4 [1], 4 [3] |
+| `oil_temp` (sensor G266 is in the cluster) | cluster `0x07` | 3 [2] |
+
+- **Wiring:** OBD pin 6 CAN-H, 14 CAN-L, 4 or 5 ground. Take the 120 Ω terminator of the board off: the
+  diagnostic bus is terminated in the car. Pin 16 is a permanent 12 V.
+- **What it sends:** only the channel frames of TP 2.0 and the KWP requests `10 89` (session) and `21 gg`
+  (a measuring block), to the engine and the cluster. Never the ABS (its diagnostic session turns ABS/ESP
+  off), never fault memory reading or clearing. The heartbeat, the PDM, the bench and the web page cannot
+  send anything in this build; the demo is off.
+- **Rate:** groups 1 and 5 every round, 4 every tenth, the cluster every 300 ms. The console logs the
+  groups per second every 5 s (`can_task: R32: ...`). A channel that breaks opens again after 2 s;
+  its signals show `--` after 2 s without data.
+- The cluster accepts one diagnostic channel at a time: unplug VCDS or any other tester first.
+
+The field map and the protocol quirks come from pican, a Raspberry Pi dash read in the same car.
+
 ## Release build
 
 ```bash
