@@ -153,6 +153,10 @@ static void touch_task(void *arg)
             ESP_LOGI(TAG, "quadruple tap - starting the access point");
             lnd_webcfg_start();
           }
+          else
+          {
+            lnd_ui_show_ap_card();  // already up: the name, password and address once more
+          }
         }
       }
       else

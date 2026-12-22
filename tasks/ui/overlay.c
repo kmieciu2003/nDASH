@@ -19,6 +19,12 @@ static lv_obj_t *s_ap_card, *s_ap_title, *s_ap_l1, *s_ap_l2, *s_ap_l3, *s_ap_bad
 static char s_toast_text[48];
 static volatile bool s_toast_new;
 static portMUX_TYPE s_toast_lock = portMUX_INITIALIZER_UNLOCKED;
+static volatile bool s_ap_card_again;
+
+void lnd_ui_show_ap_card(void)
+{
+  s_ap_card_again = true;
+}
 
 void lnd_ui_toast(const char *text)
 {
@@ -133,6 +139,15 @@ void lnd_overlay_update(void)
       lv_label_set_text(s_ap_l1, info.ssid);
       lv_label_set_text(s_ap_l2, pass);
       lv_label_set_text(s_ap_l3, "http://192.168.4.1");
+    }
+  }
+
+  if (s_ap_card_again)
+  {
+    s_ap_card_again = false;
+    if (info.state == LND_AP_UP)
+    {
+      up_ms = now;  // the card stays for LND_AP_CARD_MS from now
     }
   }
 

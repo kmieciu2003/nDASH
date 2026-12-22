@@ -95,6 +95,10 @@ static void buttons_task(void *arg)
           ESP_LOGI(TAG, "BOOT held - starting the access point");
           lnd_webcfg_start();
         }
+        else
+        {
+          lnd_ui_show_ap_card();
+        }
       }
       // Held on: clear a forgotten settings password. The Wi-Fi password cannot be
       // forgotten: it is shown on the screen with the access point. A warning comes
