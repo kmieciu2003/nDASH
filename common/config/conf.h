@@ -230,3 +230,8 @@
 #ifndef NDASH_DEMO
 #define NDASH_DEMO 0
 #endif
+// The data come from a Golf R32 over TP 2.0 instead of the CAN table (tasks/can).
+// Set at build time: idf.py -D NDASH_SOURCE=R32 build
+#ifndef NDASH_SOURCE_R32
+#define NDASH_SOURCE_R32 0
+#endif

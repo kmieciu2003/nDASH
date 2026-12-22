@@ -51,6 +51,14 @@ set(NDASH_UI_SHOW_FPS 1 CACHE STRING "Show the FPS / render time overlay (1 or 0
 set(NDASH_LAYOUT_BUILTIN 0 CACHE STRING "Ignore the saved layout and use the built-in one (1 or 0), for tests")
 set(NDASH_DEMO 0 CACHE STRING "Feed the UI synthetic sweeping values instead of waiting for CAN (1 or 0)")
 
+# Where the data comes from. RUSEFI: the frames of the CAN table (rusEFI broadcast).
+# R32: a Golf Mk5 R32 over the OBD socket - the dash asks the engine and the cluster over
+# VW TP 2.0 (common/vag) and sends nothing else (no heartbeat, PDM, bench or web frames).
+set(NDASH_SOURCE "RUSEFI" CACHE STRING "Data source: RUSEFI or R32")
+if(NOT NDASH_SOURCE MATCHES "^(RUSEFI|R32)$")
+    message(FATAL_ERROR "NDASH_SOURCE is '${NDASH_SOURCE}': use RUSEFI or R32")
+endif()
+
 # The version shown on screen and returned by the firmware comes from
 # version.txt next to this file (picked up by ESP-IDF).
 project(nDash)

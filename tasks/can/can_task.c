@@ -6,6 +6,9 @@
 #include "pdm.h"
 #include "settings.h"
 #include "signals.h"
+#if NDASH_SOURCE_R32
+#include "r32_poll.h"
+#endif
 
 #include <esp_heap_caps.h>
 #include <esp_log.h>
@@ -63,6 +66,11 @@ static inline int64_t now_ms(void)
 
 static bool filter_accepts(uint32_t id, bool ext)
 {
+#if NDASH_SOURCE_R32
+  // the diagnostic bus of the OBD socket carries only the answers to our questions
+  (void)id;
+  return !ext;
+#endif
   if (now_ms() < s_sniffer_until_ms)
   {
     return true;
@@ -155,6 +163,10 @@ static bool node_start(const lnd_can_settings_t *st)
   cfg.bit_timing.bitrate = st->bitrate;
   cfg.tx_queue_depth = 5;
   cfg.flags.enable_listen_only = st->mode == LND_CAN_MODE_LISTEN_ONLY;
+#if NDASH_SOURCE_R32
+  cfg.bit_timing.bitrate = 500000;  // the OBD socket; asking needs the normal mode
+  cfg.flags.enable_listen_only = false;
+#endif
 
   s_rx_queue = xQueueCreate(LND_CAN_RX_QUEUE_LEN, sizeof(can_rx_item_t));
   if (s_rx_queue == NULL)
@@ -197,7 +209,7 @@ static bool node_start(const lnd_can_settings_t *st)
   return true;
 }
 
-bool lnd_can_send(uint32_t id, const uint8_t *data, uint8_t length, bool extended)
+static bool can_tx(uint32_t id, const uint8_t *data, uint8_t length, bool extended)
 {
   if (length > TWAI_FRAME_MAX_LEN)
   {
@@ -217,6 +229,18 @@ bool lnd_can_send(uint32_t id, const uint8_t *data, uint8_t length, bool extende
   }
   xSemaphoreGive(s_node_mutex);
   return ok;
+}
+
+bool lnd_can_send(uint32_t id, const uint8_t *data, uint8_t length, bool extended)
+{
+#if NDASH_SOURCE_R32
+  // In the car the dash only asks (r32_poll): the heartbeat, the PDM, the bench and the
+  // frames of the web page never reach the bus.
+  (void)id, (void)data, (void)length, (void)extended;
+  return false;
+#else
+  return can_tx(id, data, length, extended);
+#endif
 }
 
 void lnd_can_get_status(lnd_can_status_t *out)
@@ -374,6 +398,73 @@ static void decode(const can_rx_item_t *it)
   }
 }
 
+#if NDASH_SOURCE_R32
+// ---------------------------------------------------------------------------
+// Golf R32: the engine and the cluster asked over TP 2.0 (common/vag/r32_poll)
+// ---------------------------------------------------------------------------
+#define R32_SIGNAL_TIMEOUT_MS 2000
+#define R32_STATS_MS 5000
+
+static r32_t s_r32;
+
+static void r32_value(void *ctx, const char *name, float value)
+{
+  (void)ctx;
+  const int id = lnd_signal_id(name);
+  if (id >= 0)
+  {
+    lnd_signal_set_timeout(id, R32_SIGNAL_TIMEOUT_MS);
+    lnd_signal_set(id, value);
+  }
+}
+
+static void r32_service(const can_rx_item_t *item)
+{
+  const uint32_t now = (uint32_t)now_ms();
+  if (item != NULL && !item->ext)
+  {
+    tp20_frame_t f = {.id = item->id, .len = item->length};
+    memcpy(f.d, item->data, item->length);
+    r32_rx(&s_r32, &f, now);
+  }
+  tp20_frame_t out;
+  while (r32_poll(&s_r32, now, &out))
+  {
+    if (out.id == TP20_SETUP_ID)
+    {
+      ESP_LOGI(TAG, "R32: opening a channel to module 0x%02x", out.d[0]);
+    }
+    if (!can_tx(out.id, out.d, out.len, false))
+    {
+      ESP_LOGW(TAG, "R32: frame 0x%03lx not sent", (unsigned long)out.id);
+    }
+  }
+
+  static int64_t stats_ms;
+  static uint32_t last_reads[R32_CHANNELS];
+  static const char *last_error[R32_CHANNELS];
+  if (now_ms() - stats_ms >= R32_STATS_MS)
+  {
+    const float secs = stats_ms ? (now_ms() - stats_ms) / 1000.0f : 1;
+    stats_ms = now_ms();
+    const r32_chan_t *e = &s_r32.ch[R32_ENGINE], *c = &s_r32.ch[R32_CLUSTER];
+    ESP_LOGI(TAG, "R32: engine %s %.1f groups/s, cluster %s %.1f groups/s, errors %lu / %lu",
+             e->session ? "up" : "down", (e->reads - last_reads[0]) / secs, c->session ? "up" : "down",
+             (c->reads - last_reads[1]) / secs, (unsigned long)e->errors, (unsigned long)c->errors);
+    last_reads[0] = e->reads;
+    last_reads[1] = c->reads;
+  }
+  for (int i = 0; i < R32_CHANNELS; i++)
+  {
+    if (s_r32.ch[i].error != last_error[i])
+    {
+      last_error[i] = s_r32.ch[i].error;
+      ESP_LOGW(TAG, "R32 %s: %s", i == R32_ENGINE ? "engine" : "cluster", last_error[i] ? last_error[i] : "-");
+    }
+  }
+}
+#endif
+
 // ---------------------------------------------------------------------------
 // Tasks
 // ---------------------------------------------------------------------------
@@ -412,8 +503,14 @@ static void can_task(void *arg)
     {
       settings_gen = lnd_settings_generation();
       lnd_settings_get_can(&st);
+#if NDASH_SOURCE_R32
+      lnd_signal_sim_enable(false);  // real data only: this build is for the car
+      (void)running;
+      if (false)
+#else
       lnd_signal_sim_enable(st.demo);
       if (node_up && (st.bitrate != running.bitrate || st.mode != running.mode))
+#endif
       {
         node_stop();
         node_up = false;
@@ -454,11 +551,18 @@ static void can_task(void *arg)
     }
 
     can_rx_item_t item;
+#if NDASH_SOURCE_R32
+    // one tick: the frames held back by T3 of the module go out soon enough
+    const bool got = xQueueReceive(s_rx_queue, &item, 1) == pdTRUE;
+    r32_service(got ? &item : NULL);
+    if (got)
+#else
     if (xQueueReceive(s_rx_queue, &item, pdMS_TO_TICKS(LND_CAN_POLL_MS)) == pdTRUE)
+#endif
     {
       sniffer_record(&item);
       lnd_pdm_rx(item.id, item.data, item.length);  // takes only the frames of its configuration
-      if (!lnd_signal_sim_is_enabled())
+      if (!lnd_signal_sim_is_enabled() && !NDASH_SOURCE_R32)
       {
         decode(&item);
       }
@@ -486,6 +590,9 @@ void lnd_can_task_start(void)
   s_sniff_mutex = xSemaphoreCreateMutex();
   s_sniff = heap_caps_malloc(sizeof(sniff_slot_t) * LND_CAN_SNIFFER_MAX, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
   configASSERT(s_node_mutex != NULL && s_sniff_mutex != NULL && s_sniff != NULL);
+#if NDASH_SOURCE_R32
+  r32_init(&s_r32, r32_value, NULL);
+#endif
 
   BaseType_t ok = xTaskCreatePinnedToCore(can_task, "can_task", LND_CAN_TASK_STACK, NULL, LND_CAN_TASK_PRIORITY, NULL,
                                           LND_CAN_TASK_CORE);
