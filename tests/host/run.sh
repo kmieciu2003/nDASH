@@ -6,7 +6,8 @@ cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 out="$(mktemp -d "$PWD/tests/host/build.XXXXXX")"
 trap 'rm -rf "$out"' EXIT
 sources=(common/alarm/alarm.c common/pick/pick.c tasks/logger/logger_logic.c common/board/tint.c
-         common/vag/kwp.c common/vag/tp20.c)
+         common/vag/kwp.c common/vag/tp20.c
+         common/vag/r32_poll.c:common/vag/tp20.c:common/vag/kwp.c)
 pids=()
 for entry in "${sources[@]}"; do
   IFS=: read -r -a parts <<< "$entry"
