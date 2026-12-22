@@ -1,4 +1,4 @@
-// Shared code of the nDash pages: language (RU/EN), theme, the settings password
+// Shared code of the nDash pages: language (PL/EN), theme, the settings password
 // (a lock button and an unlock dialog), API calls, a toast and the navigation bar.
 // Texts live in i18n.js; static HTML marks them with data-i18n / data-i18n-title /
 // data-i18n-placeholder.
@@ -9,8 +9,8 @@
 const ND_LANG_KEY = 'nd_lang';
 let ndLang = (() => {
   const saved = localStorage.getItem(ND_LANG_KEY);
-  if (saved === 'ru' || saved === 'en') return saved;
-  return (navigator.language || 'en').toLowerCase().startsWith('ru') ? 'ru' : 'en';
+  if (saved === 'pl' || saved === 'en') return saved;
+  return (navigator.language || 'en').toLowerCase().startsWith('pl') ? 'pl' : 'en';
 })();
 document.documentElement.lang = ndLang;
 
@@ -29,7 +29,7 @@ function applyI18n(root = document) {
 }
 
 function toggleLang() {
-  ndLang = ndLang === 'ru' ? 'en' : 'ru';
+  ndLang = ndLang === 'pl' ? 'en' : 'pl';
   localStorage.setItem(ND_LANG_KEY, ndLang);
   document.documentElement.lang = ndLang;
   applyI18n();
@@ -214,7 +214,7 @@ function renderNavbar() {
        <ul class="navbar-nav ms-auto align-items-center">${items}</ul>
        <div class="d-flex align-items-center gap-2 ms-3">
          <button class="btn btn-sm btn-outline-secondary" id="themeBtn" title="${t('theme_toggle')}"><i class="fas ${dark ? 'fa-sun' : 'fa-moon'}"></i></button>
-         <button class="btn btn-sm btn-outline-secondary" id="langBtn">${ndLang === 'ru' ? 'EN' : 'RU'}</button>
+         <button class="btn btn-sm btn-outline-secondary" id="langBtn">${ndLang === 'pl' ? 'EN' : 'PL'}</button>
          ${lock}
        </div></div></nav>`;
 

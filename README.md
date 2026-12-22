@@ -28,7 +28,7 @@ and screens are switched with swipes.
 | 🧪 | **Bench**: rusEFI test commands from the web (coils, injectors, fuel pump, fans, relays, engine start/stop); sent at once, but refused while the engine is running; the table is editable |
 | 🔌 | **PDM**: the 16 channels of the Light-r4y's power distribution module on the dash — a channel widget shows the name and the current or the error, a tap on the screen switches the channel on/off (with the protection-reset sequence); the base CAN ID and the names are set on the "PDM" web page |
 | 💾 | **Log** to microSD in the MegaLogViewer format (`.mlg`), 20 Hz, all layout signals; start manually, at power-on or by a condition; download and delete on the "Logs" page |
-| 📶 | Wi-Fi access point on a long press of the button; the web interface is phone-friendly (tab bar), RU/EN |
+| 📶 | Wi-Fi access point on a long press of the button; the web interface is phone-friendly (tab bar), PL/EN |
 | 🔄 | Firmware and web-interface update via `/ota`, rollback of a failed update |
 
 ## What it looks like
